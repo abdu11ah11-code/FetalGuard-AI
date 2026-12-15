@@ -66,8 +66,13 @@ scoring new values needs the API.
 
 ## The dashboard
 
+The app opens on a landing page (`/`) that introduces the project: an illustrative CTG trace annotated with
+the measurements the model reads, how a record is classified, the held-out results (read live from the model
+report), and links into each dashboard page. The dashboard itself starts at `/overview`.
+
 | Page | What it does |
 |---|---|
+| Landing (`/`) | Project introduction, held-out confusion matrix and model comparison, links into the dashboard |
 | Overview | Total assessments, class distribution, flagged records (urgent first), recent assessments, agreement with expert labels, dataset imbalance |
 | New assessment | Held-out sample picker (filter by expert label, or random), manual entry of all 21 features with range checks, CSV upload for batch classification (sample file included) |
 | CTG analytics | Class profiles for heart rate, accelerations, decelerations, contractions and variability; per-feature distributions by class; LB vs variability scatter; correlation with the label |

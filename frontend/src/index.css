@@ -72,6 +72,15 @@
 .recharts-wrapper :focus { outline: none; }
 .recharts-cartesian-axis-tick-value { fill: var(--color-muted); font-size: 12px; }
 
+/* Landing page: the one orchestrated moment. The trace draws itself left to right like a CTG
+   printing, then the annotations and the model's verdict appear. The resting state is the final
+   state, so with reduced motion everything is simply shown. */
+.fg-draw { stroke-dasharray: 1; animation: fg-draw 2.6s cubic-bezier(.4,.1,.3,1) both; }
+@keyframes fg-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.fg-note { animation: fg-fade .5s ease-out 1.4s both; }
+.fg-verdict { animation: fg-fade .5s ease-out 2.6s both; }
+@keyframes fg-fade { from { opacity: 0; } to { opacity: 1; } }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
