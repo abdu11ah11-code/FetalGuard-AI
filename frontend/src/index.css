@@ -1,0 +1,82 @@
+@import "tailwindcss";
+@import "@fontsource/atkinson-hyperlegible/400.css";
+@import "@fontsource/atkinson-hyperlegible/700.css";
+@import "@fontsource/atkinson-hyperlegible/400-italic.css";
+
+/*
+  FetalGuard AI tokens
+  White and teal (from the brief). Atkinson Hyperlegible was drawn for low-vision readers,
+  which suits a clinical-style dashboard where misreading a number matters.
+  Status colours are reserved for the three classes and always ship with an icon + label.
+*/
+@theme {
+  --font-sans: "Atkinson Hyperlegible", ui-sans-serif, system-ui, sans-serif;
+
+  --color-page: #f3f7f7;
+  --color-paper: #ffffff;
+  --color-ink: #0e2a2a;
+  --color-muted: #4e6664;
+  --color-faint: #7d9391;
+  --color-rule: #d5e3e1;
+  --color-hair: #e8f0ef;
+
+  --color-teal-50: #e6f4f2;
+  --color-teal-100: #cceae6;
+  --color-teal-200: #99d4cd;
+  --color-teal-400: #2fa69a;
+  --color-teal-600: #0f766e;
+  --color-teal-700: #0c625b;
+  --color-teal-800: #0a4d48;
+
+  --color-normal: #0aac23;
+  --color-normal-ink: #0a7d1d;
+  --color-normal-bg: #e7f7ea;
+  --color-suspect: #f2a600;
+  --color-suspect-ink: #845400;
+  --color-suspect-bg: #fff4d9;
+  --color-path: #dc3c3d;
+  --color-path-ink: #b3261e;
+  --color-path-bg: #fde9e8;
+
+  --color-m-svm: #257de0;
+  --color-m-rf: #f47230;
+  --color-m-xgb: #00b894;
+  --color-m-mlp: #6a4ce2;
+}
+
+@layer base {
+  html {
+    background: var(--color-page);
+    color: var(--color-ink);
+    font-feature-settings: "tnum" 1;
+    -webkit-font-smoothing: antialiased;
+  }
+  body { font-size: 15px; line-height: 1.5; }
+  :focus-visible { outline: 3px solid var(--color-teal-400); outline-offset: 2px; border-radius: 4px; }
+  ::selection { background: var(--color-teal-100); }
+  h1, h2, h3 { text-wrap: balance; }
+}
+
+/* CTG chart paper: the bold element of the design. Fine 1-unit grid, heavier every 5th line,
+   exactly like the trace paper clinicians read, used only behind the measurement strip. */
+.ctg-paper {
+  background-color: #fbfefd;
+  background-image:
+    linear-gradient(to right, rgba(15, 118, 110, 0.16) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 118, 110, 0.16) 1px, transparent 1px),
+    linear-gradient(to right, rgba(15, 118, 110, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 118, 110, 0.06) 1px, transparent 1px);
+  background-size: 40px 40px, 40px 40px, 8px 8px, 8px 8px;
+}
+
+.recharts-wrapper :focus { outline: none; }
+.recharts-cartesian-axis-tick-value { fill: var(--color-muted); font-size: 12px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+@media print {
+  .no-print { display: none !important; }
+  html { background: white; }
+}
