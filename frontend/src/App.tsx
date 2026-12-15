@@ -2,7 +2,7 @@ import {
   Activity, BarChart3, ClipboardPlus, FileClock, FlaskConical, LayoutDashboard, Menu, Sparkles, X,
 } from 'lucide-react'
 import { createContext, useContext, useState } from 'react'
-import { BrowserRouter, MemoryRouter, NavLink, Route, Routes, useLocation } from 'react-router-dom'
+import { BrowserRouter, Link, MemoryRouter, NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import { api, IS_STATIC } from './api'
 import { ErrorNote, Loading } from './components/ui'
 import { useApi } from './lib'
@@ -10,6 +10,7 @@ import Analytics from './pages/Analytics'
 import Explain from './pages/Explain'
 import History from './pages/History'
 import Lab from './pages/Lab'
+import Landing from './pages/Landing'
 import NewAssessment from './pages/NewAssessment'
 import OverviewPage from './pages/Overview'
 import Results from './pages/Results'
@@ -23,7 +24,7 @@ export const useMeta = () => {
 }
 
 const NAV = [
-  { to: '/', label: 'Overview', icon: LayoutDashboard },
+  { to: '/overview', label: 'Overview', icon: LayoutDashboard },
   { to: '/assess', label: 'New assessment', icon: ClipboardPlus },
   { to: '/analytics', label: 'CTG analytics', icon: Activity },
   { to: '/results', label: 'Prediction results', icon: BarChart3 },
@@ -34,7 +35,7 @@ const NAV = [
 
 function Logo() {
   return (
-    <div className="flex items-center gap-2.5">
+    <Link to="/" className="flex items-center gap-2.5" aria-label="FetalGuard AI home">
       <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden>
         <rect width="32" height="32" rx="8" fill="#0f766e" />
         <path d="M5 17h5l2.5-6 4 12 3-9 2 3H27" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
@@ -43,7 +44,7 @@ function Logo() {
         <div className="text-[17px] font-bold">FetalGuard AI</div>
         <div className="text-xs text-muted">CTG classification lab</div>
       </div>
-    </div>
+    </Link>
   )
 }
 
@@ -55,7 +56,7 @@ function Sidebar({ meta, onNavigate }: { meta: Meta; onNavigate?: () => void }) 
         <ul className="space-y-0.5">
           {NAV.map(({ to, label, icon: Icon }) => (
             <li key={to}>
-              <NavLink to={to} end={to === '/'} onClick={onNavigate}
+              <NavLink to={to} onClick={onNavigate}
                 className={({ isActive }) =>
                   `flex items-center gap-3 rounded-lg px-3 py-2 text-[15px] transition-colors ${isActive ? 'bg-teal-50 font-bold text-teal-800' : 'text-muted hover:bg-hair hover:text-ink'}`}>
                 <Icon size={18} aria-hidden />
@@ -112,7 +113,7 @@ function Shell() {
         )}
         <main id="main" key={loc.pathname} className="mx-auto w-full max-w-[1240px] px-4 py-7 sm:px-8">
           <Routes>
-            <Route path="/" element={<OverviewPage />} />
+            <Route path="/overview" element={<OverviewPage />} />
             <Route path="/assess" element={<NewAssessment />} />
             <Route path="/analytics" element={<Analytics />} />
             <Route path="/results" element={<Results />} />
@@ -132,7 +133,10 @@ export default function App() {
   const Router = IS_STATIC ? MemoryRouter : BrowserRouter
   return (
     <Router>
-      <Shell />
+      <Routes>
+        <Route path="/" element={<Landing />} />
+        <Route path="*" element={<Shell />} />
+      </Routes>
     </Router>
   )
 }
