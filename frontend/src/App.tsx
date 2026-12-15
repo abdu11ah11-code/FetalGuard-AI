@@ -2,8 +2,8 @@ import {
   Activity, BarChart3, ClipboardPlus, FileClock, FlaskConical, LayoutDashboard, Menu, Sparkles, X,
 } from 'lucide-react'
 import { createContext, useContext, useState } from 'react'
-import { BrowserRouter, NavLink, Route, Routes, useLocation } from 'react-router-dom'
-import { api } from './api'
+import { BrowserRouter, MemoryRouter, NavLink, Route, Routes, useLocation } from 'react-router-dom'
+import { api, IS_STATIC } from './api'
 import { ErrorNote, Loading } from './components/ui'
 import { useApi } from './lib'
 import Analytics from './pages/Analytics'
@@ -66,6 +66,12 @@ function Sidebar({ meta, onNavigate }: { meta: Meta; onNavigate?: () => void }) 
         </ul>
       </nav>
       <div className="mt-auto space-y-3 text-xs text-muted">
+        {IS_STATIC && (
+          <div className="rounded-lg bg-teal-50 p-3 text-teal-800">
+            <div className="font-bold">Online preview</div>
+            Model results are precomputed for the 423 held-out records. Run the local app to score any values.
+          </div>
+        )}
         <div className="rounded-lg border border-rule p-3">
           <div className="font-bold text-ink">Model in use</div>
           <div>{meta.model}, trained {new Date(meta.trained_at).toLocaleDateString()}</div>
@@ -123,9 +129,10 @@ function Shell() {
 }
 
 export default function App() {
+  const Router = IS_STATIC ? MemoryRouter : BrowserRouter
   return (
-    <BrowserRouter>
+    <Router>
       <Shell />
-    </BrowserRouter>
+    </Router>
   )
 }
