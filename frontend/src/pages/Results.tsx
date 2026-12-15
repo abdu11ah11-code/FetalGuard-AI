@@ -1,6 +1,6 @@
 import { CheckCircle2, ClipboardPlus, FileText, XCircle } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
-import { api } from '../api'
+import { api, IS_STATIC } from '../api'
 import { useMeta } from '../App'
 import { MeasurementStrip } from '../components/MeasurementStrip'
 import { ShapBars } from '../components/ShapBars'
@@ -42,7 +42,7 @@ function ResultView({ a, analytics, isLatest }: { a: AssessmentDetail; analytics
       <PageHeader title={`Record ${a.record_id}`}
         intro={<>{isLatest && 'Most recent assessment. '}{fmtDate(a.created_at)}, {a.source === 'sample' ? 'held-out sample' : a.source === 'csv' ? `CSV batch ${a.batch_id}` : 'manual entry'}, model {a.model_name}.</>}>
         <div className="no-print flex flex-wrap gap-2">
-          {a.id && <a href={api.reportUrl(a.id)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-lg border border-teal-600 bg-paper px-4 py-2 text-sm font-bold text-teal-700 hover:bg-teal-50"><FileText size={16} aria-hidden />Printable report</a>}
+          {a.id && !IS_STATIC && <a href={api.reportUrl(a.id)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-lg border border-teal-600 bg-paper px-4 py-2 text-sm font-bold text-teal-700 hover:bg-teal-50"><FileText size={16} aria-hidden />Printable report</a>}
           <Link to="/assess" className="inline-flex items-center gap-2 rounded-lg bg-teal-600 px-4 py-2 text-sm font-bold text-white hover:bg-teal-700"><ClipboardPlus size={16} aria-hidden />New assessment</Link>
         </div>
       </PageHeader>

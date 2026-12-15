@@ -110,7 +110,7 @@ def report(assessment_id: int):
         for n, p in comparison.items())
     ref = rec["reference_label"]
     ref_line = (f"Expert reference label: <b>{ref}</b> "
-                f"({'agrees' if rec['agrees_with_reference'] else 'differs from'} the model)") if ref else \
+                f"({'agrees with' if rec['agrees_with_reference'] else 'differs from'} the model)") if ref else \
         "No expert reference label was supplied."
     m = svc.metrics()["holdout"][rec["model_name"]]
     page = f"""<!doctype html><html lang="en"><head><meta charset="utf-8">

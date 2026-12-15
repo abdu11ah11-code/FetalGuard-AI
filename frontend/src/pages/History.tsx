@@ -1,7 +1,7 @@
 import { Download, FileText, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { api, type HistoryFilters } from '../api'
+import { api, IS_STATIC, type HistoryFilters } from '../api'
 import { Button, ErrorNote, Loading, PageHeader, Panel, PriorityBadge, StatusBadge } from '../components/ui'
 import { CLASSES, fmtDate, pct, useApi } from '../lib'
 
@@ -11,6 +11,7 @@ export default function History() {
   const [params, setParams] = useSearchParams()
   const filters: HistoryFilters & { flagged?: string } = Object.fromEntries(params.entries())
   const [page, setPage] = useState(0)
+  const [copied, setCopied] = useState('')
   const key = params.toString()
   const { data, error, loading, reload } = useApi(
     () => api.assessments({ ...filters, ...(filters.flagged ? { flagged: true } : {}), limit: PAGE, offset: page * PAGE } as HistoryFilters),
@@ -34,10 +35,18 @@ export default function History() {
   return (
     <>
       <PageHeader title="History and reports" intro="Every saved assessment. Filter the list, export it as CSV, or open a printable educational report for a single record.">
+        {IS_STATIC ? (
+          <Button variant="secondary" onClick={async () => {
+            const text = await api.exportCsv({ ...exportFilters, ...(filters.flagged ? { flagged: true } : {}) })
+            try { await navigator.clipboard.writeText(text); setCopied('Copied CSV to the clipboard') } catch { setCopied('Copy is blocked here; run the local app to download CSV') }
+          }}><Download size={16} aria-hidden />Copy CSV</Button>
+        ) : (
         <a href={api.exportUrl(exportFilters) + (filters.flagged ? (api.exportUrl(exportFilters).includes('?') ? '&' : '?') + 'flagged=true' : '')}
           className="inline-flex items-center gap-2 rounded-lg border border-teal-600 bg-paper px-4 py-2 text-sm font-bold text-teal-700 hover:bg-teal-50">
           <Download size={16} aria-hidden />Export CSV
         </a>
+        )}
+        {copied && <span role="status" className="text-sm text-muted">{copied}</span>}
       </PageHeader>
 
       <Panel>
@@ -95,7 +104,7 @@ export default function History() {
                       <td className="py-2.5">{a.reference_label ? <span className={a.agrees_with_reference ? 'text-muted' : 'font-bold text-path-ink'}>{a.reference_label}{!a.agrees_with_reference && ' (differs)'}</span> : <span className="text-faint">–</span>}</td>
                       <td className="px-5 py-2.5">
                         <div className="flex justify-end gap-1">
-                          <a href={api.reportUrl(a.id!)} target="_blank" rel="noreferrer" className="rounded p-1.5 text-teal-700 hover:bg-teal-50" aria-label={`Open report for ${a.record_id}`} title="Printable report"><FileText size={16} /></a>
+                          {!IS_STATIC && <a href={api.reportUrl(a.id!)} target="_blank" rel="noreferrer" className="rounded p-1.5 text-teal-700 hover:bg-teal-50" aria-label={`Open report for ${a.record_id}`} title="Printable report"><FileText size={16} /></a>}
                           <button onClick={() => remove(a.id!)} className="rounded p-1.5 text-muted hover:bg-path-bg hover:text-path-ink" aria-label={`Delete ${a.record_id}`} title="Delete"><Trash2 size={16} /></button>
                         </div>
                       </td>

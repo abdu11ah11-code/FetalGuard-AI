@@ -48,7 +48,7 @@ export interface HistoryFilters {
   batch_id?: string
 }
 
-export const api = {
+const liveApi = {
   meta: () => request<Meta>('/api/meta'),
   overview: () => request<Overview>('/api/overview'),
   dataset: () => request<DatasetAnalytics>('/api/analytics/dataset'),
@@ -69,5 +69,22 @@ export const api = {
   assessment: (id: number | string) => request<AssessmentDetail>(`/api/assessments/${id}`),
   deleteAssessment: (id: number) => request<void>(`/api/assessments/${id}`, { method: 'DELETE' }),
   exportUrl: (f: HistoryFilters) => `/api/assessments/export.csv${qs({ ...f })}`,
+  exportCsv: (f: HistoryFilters & { flagged?: boolean }) => fetch(`/api/assessments/export.csv${qs({ ...f })}`).then((r) => r.text()),
   reportUrl: (id: number) => `/api/reports/${id}`,
 }
+
+/** True in the online preview build (`npm run build:demo`): no API, precomputed results. */
+export const IS_STATIC = import.meta.env.VITE_STATIC === '1'
+
+type Live = typeof liveApi
+const loadStatic = import.meta.env.VITE_STATIC === '1' ? () => import('./staticApi').then((m) => m.staticApi) : null
+
+function route<K extends keyof Live>(k: K): Live[K] {
+  if (!loadStatic || k === 'exportUrl' || k === 'reportUrl') return liveApi[k]
+  return ((...args: unknown[]) =>
+    loadStatic().then((s) => (s[k as keyof typeof s] as (...a: unknown[]) => unknown)(...args))) as unknown as Live[K]
+}
+
+export const api = Object.fromEntries(
+  (Object.keys(liveApi) as (keyof Live)[]).map((k) => [k, route(k)]),
+) as Live

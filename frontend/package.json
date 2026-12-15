@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "build:demo": "tsc -b && vite build --mode demo"
   },
   "dependencies": {
     "@fontsource/atkinson-hyperlegible": "^5.3.1",
@@ -26,6 +27,7 @@
     "oxlint": "^1.97.0",
     "tailwindcss": "^4.3.5",
     "typescript": "~7.0.2",
-    "vite": "^8.4.3"
+    "vite": "^8.4.3",
+    "vite-plugin-singlefile": "^2.3.4"
   }
 }

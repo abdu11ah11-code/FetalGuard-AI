@@ -1,7 +1,7 @@
 import { Dices, FileUp, Play, RotateCcw } from 'lucide-react'
 import { useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { api } from '../api'
+import { api, IS_STATIC } from '../api'
 import { useMeta } from '../App'
 import { Button, ErrorNote, Loading, PageHeader, Panel, PriorityBadge, Segmented, StatusBadge } from '../components/ui'
 import { CLASS_FILL, CLASSES, fmtValue, pct, useApi } from '../lib'
@@ -21,6 +21,9 @@ export default function NewAssessment() {
           { value: 'csv', label: 'CSV upload' },
         ]} />
       </div>
+      {tab === 'manual' && IS_STATIC && (
+        <p className="mb-4 rounded-lg bg-teal-50 px-4 py-3 text-sm text-teal-800">This online preview can only show results for held-out records. To score your own values, run the local app (see the README).</p>
+      )}
       {tab === 'manual' && <ManualEntry />}
       {tab === 'sample' && <SamplePicker />}
       {tab === 'csv' && <CsvUpload />}
@@ -216,7 +219,14 @@ function CsvUpload() {
           <p className="text-muted">Drop a .csv file here, or</p>
           <Button onClick={() => input.current?.click()} disabled={busy}>{busy ? 'Classifying…' : 'Choose file'}</Button>
           <input ref={input} type="file" accept=".csv,text/csv" className="sr-only" onChange={(e) => run(e.target.files?.[0])} aria-label="CSV file" />
-          <a href="/sample_batch.csv" download className="text-sm font-bold text-teal-700 hover:underline">Download a sample file with 40 held-out records</a>
+          {IS_STATIC ? (
+            <button disabled={busy} onClick={async () => {
+              const { SAMPLE_BATCH_CSV } = await import('../staticApi')
+              run(new File([SAMPLE_BATCH_CSV], 'sample_batch.csv', { type: 'text/csv' }))
+            }} className="text-sm font-bold text-teal-700 hover:underline">Use the sample file with 40 held-out records</button>
+          ) : (
+            <a href="/sample_batch.csv" download className="text-sm font-bold text-teal-700 hover:underline">Download a sample file with 40 held-out records</a>
+          )}
         </div>
         {error && <div className="mt-4"><ErrorNote message={error} /></div>}
       </Panel>

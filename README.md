@@ -59,6 +59,11 @@ and open http://localhost:5173 (requests to `/api` are proxied to port 8000).
 
 `models/` and `data/processed/` are included, so the app runs without retraining.
 
+**Online preview build** (no server needed): `python -m backend.export_static` writes precomputed results for the
+423 held-out records to `frontend/demo/demo-data.json`, then `cd frontend; npm run build:demo` produces one
+self-contained `frontend/dist-demo/index.html`. It works like the full app for held-out records and CSVs of them;
+scoring new values needs the API.
+
 ## The dashboard
 
 | Page | What it does |
