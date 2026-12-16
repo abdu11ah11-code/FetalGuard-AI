@@ -1,0 +1,463 @@
+{
+ "label_mapping": [
+  {
+   "dataset": "UCI",
+   "source value": "NSP=1",
+   "harmonised label": "y_ctg3=0, y_ctg_abn=0, y_ctg_path=0"
+  },
+  {
+   "dataset": "UCI",
+   "source value": "NSP=2",
+   "harmonised label": "y_ctg3=1, y_ctg_abn=1, y_ctg_path=0"
+  },
+  {
+   "dataset": "UCI",
+   "source value": "NSP=3",
+   "harmonised label": "y_ctg3=2, y_ctg_abn=1, y_ctg_path=1"
+  },
+  {
+   "dataset": "JNU-CTG",
+   "source value": "figo_label=0",
+   "harmonised label": "y_ctg_abn=0 (y_ctg3, y_ctg_path unknown -> NaN)"
+  },
+  {
+   "dataset": "JNU-CTG",
+   "source value": "figo_label=1",
+   "harmonised label": "y_ctg_abn=1"
+  },
+  {
+   "dataset": "JNU-CTG",
+   "source value": "apgar_1min / apgar_5min < 7",
+   "harmonised label": "y_apgar1_low / y_apgar5_low = 1"
+  },
+  {
+   "dataset": "JNU-CTG",
+   "source value": "neonatal_asphyxia = 1",
+   "harmonised label": "y_asphyxia = 1"
+  },
+  {
+   "dataset": "CTU-UHB",
+   "source value": "pH < 7.05",
+   "harmonised label": "y_acidemia = 1"
+  },
+  {
+   "dataset": "CTU-UHB",
+   "source value": "pH < 7.15",
+   "harmonised label": "y_acidemia715 = 1"
+  },
+  {
+   "dataset": "CTU-UHB",
+   "source value": "pH < 7.05 and BDecf >= 12",
+   "harmonised label": "y_metabolic = 1"
+  },
+  {
+   "dataset": "CTU-UHB",
+   "source value": "Apgar1 / Apgar5 < 7",
+   "harmonised label": "y_apgar1_low / y_apgar5_low = 1"
+  },
+  {
+   "dataset": "CTU-UHB, JNU",
+   "source value": "rule-based FIGO on raw trace",
+   "harmonised label": "figo_rule_class (auxiliary, never a target in evaluation)"
+  }
+ ],
+ "uci": {
+  "records": 2126,
+  "exam_files": 352,
+  "segments_per_exam": {
+   "n": 352,
+   "mean": 6.039773,
+   "sd": 5.696864,
+   "min": 1.0,
+   "q25": 2.0,
+   "median": 4.0,
+   "q75": 8.0,
+   "max": 34.0
+  },
+  "exams_with_mixed_nsp": 88,
+  "exact_duplicate_rows": 24,
+  "duplicate_sets_spanning_exams": 0,
+  "segment_duration_s": {
+   "n": 2126,
+   "mean": 824.437441,
+   "sd": 305.054024,
+   "min": 117.0,
+   "q25": 613.0,
+   "median": 799.0,
+   "q75": 1041.0,
+   "max": 3599.0
+  },
+  "exam_dates": [
+   "1980-01-04",
+   "1998-06-06"
+  ],
+  "nsp": {
+   "1": 1655,
+   "2": 295,
+   "3": 176
+  },
+  "morph_class": {
+   "1": 384,
+   "2": 579,
+   "3": 53,
+   "4": 81,
+   "5": 72,
+   "6": 332,
+   "7": 252,
+   "8": 107,
+   "9": 69,
+   "10": 197
+  },
+  "feature_missingness": {},
+  "labels": {
+   "y_ctg3": {
+    "n": 2126,
+    "counts": {
+     "0": 1655,
+     "1": 295,
+     "2": 176
+    },
+    "positive_rate": null
+   },
+   "y_ctg_abn": {
+    "n": 2126,
+    "counts": {
+     "0": 1655,
+     "1": 471
+    },
+    "positive_rate": 0.221543
+   },
+   "y_ctg_path": {
+    "n": 2126,
+    "counts": {
+     "0": 1950,
+     "1": 176
+    },
+    "positive_rate": 0.082785
+   }
+  },
+  "features": {
+   "LB": {
+    "n": 2126,
+    "mean": 133.303857,
+    "sd": 9.840844,
+    "min": 106.0,
+    "q25": 126.0,
+    "median": 133.0,
+    "q75": 140.0,
+    "max": 160.0
+   },
+   "AC": {
+    "n": 2126,
+    "mean": 0.003178,
+    "sd": 0.003866,
+    "min": 0.0,
+    "q25": 0.0,
+    "median": 0.002,
+    "q75": 0.006,
+    "max": 0.019
+   },
+   "FM": {
+    "n": 2126,
+    "mean": 0.009481,
+    "sd": 0.046666,
+    "min": 0.0,
+    "q25": 0.0,
+    "median": 0.0,
+    "q75": 0.003,
+    "max": 0.481
+   },
+   "UC": {
+    "n": 2126,
+    "mean": 0.004366,
+    "sd": 0.002946,
+    "min": 0.0,
+    "q25": 0.002,
+    "median": 0.004,
+    "q75": 0.007,
+    "max": 0.015
+   },
+   "DL": {
+    "n": 2126,
+    "mean": 0.001889,
+    "sd": 0.00296,
+    "min": 0.0,
+    "q25": 0.0,
+    "median": 0.0,
+    "q75": 0.003,
+    "max": 0.015
+   },
+   "DS": {
+    "n": 2126,
+    "mean": 3e-06,
+    "sd": 5.7e-05,
+    "min": 0.0,
+    "q25": 0.0,
+    "median": 0.0,
+    "q75": 0.0,
+    "max": 0.001
+   },
+   "DP": {
+    "n": 2126,
+    "mean": 0.000159,
+    "sd": 0.00059,
+    "min": 0.0,
+    "q25": 0.0,
+    "median": 0.0,
+    "q75": 0.0,
+    "max": 0.005
+   },
+   "ASTV": {
+    "n": 2126,
+    "mean": 46.990122,
+    "sd": 17.192814,
+    "min": 12.0,
+    "q25": 32.0,
+    "median": 49.0,
+    "q75": 61.0,
+    "max": 87.0
+   },
+   "MSTV": {
+    "n": 2126,
+    "mean": 1.332785,
+    "sd": 0.883241,
+    "min": 0.2,
+    "q25": 0.7,
+    "median": 1.2,
+    "q75": 1.7,
+    "max": 7.0
+   },
+   "ALTV": {
+    "n": 2126,
+    "mean": 9.84666,
+    "sd": 18.39688,
+    "min": 0.0,
+    "q25": 0.0,
+    "median": 0.0,
+    "q75": 11.0,
+    "max": 91.0
+   },
+   "MLTV": {
+    "n": 2126,
+    "mean": 8.187629,
+    "sd": 5.628247,
+    "min": 0.0,
+    "q25": 4.6,
+    "median": 7.4,
+    "q75": 10.8,
+    "max": 50.7
+   },
+   "Width": {
+    "n": 2126,
+    "mean": 70.445908,
+    "sd": 38.955693,
+    "min": 3.0,
+    "q25": 37.0,
+    "median": 67.5,
+    "q75": 100.0,
+    "max": 180.0
+   },
+   "Min": {
+    "n": 2126,
+    "mean": 93.579492,
+    "sd": 29.560212,
+    "min": 50.0,
+    "q25": 67.0,
+    "median": 93.0,
+    "q75": 120.0,
+    "max": 159.0
+   },
+   "Max": {
+    "n": 2126,
+    "mean": 164.0254,
+    "sd": 17.944183,
+    "min": 122.0,
+    "q25": 152.0,
+    "median": 162.0,
+    "q75": 174.0,
+    "max": 238.0
+   },
+   "Nmax": {
+    "n": 2126,
+    "mean": 4.068203,
+    "sd": 2.949386,
+    "min": 0.0,
+    "q25": 2.0,
+    "median": 3.0,
+    "q75": 6.0,
+    "max": 18.0
+   },
+   "Nzeros": {
+    "n": 2126,
+    "mean": 0.323612,
+    "sd": 0.706059,
+    "min": 0.0,
+    "q25": 0.0,
+    "median": 0.0,
+    "q75": 0.0,
+    "max": 10.0
+   },
+   "Mode": {
+    "n": 2126,
+    "mean": 137.452023,
+    "sd": 16.381289,
+    "min": 60.0,
+    "q25": 129.0,
+    "median": 139.0,
+    "q75": 148.0,
+    "max": 187.0
+   },
+   "Mean": {
+    "n": 2126,
+    "mean": 134.610536,
+    "sd": 15.593596,
+    "min": 73.0,
+    "q25": 125.0,
+    "median": 136.0,
+    "q75": 145.0,
+    "max": 182.0
+   },
+   "Median": {
+    "n": 2126,
+    "mean": 138.09031,
+    "sd": 14.466589,
+    "min": 77.0,
+    "q25": 129.0,
+    "median": 139.0,
+    "q75": 148.0,
+    "max": 186.0
+   },
+   "Variance": {
+    "n": 2126,
+    "mean": 18.80809,
+    "sd": 28.977636,
+    "min": 0.0,
+    "q25": 2.0,
+    "median": 7.0,
+    "q75": 24.0,
+    "max": 269.0
+   },
+   "Tendency": {
+    "n": 2126,
+    "mean": 0.32032,
+    "sd": 0.610829,
+    "min": -1.0,
+    "q25": 0.0,
+    "median": 0.0,
+    "q75": 1.0,
+    "max": 1.0
+   }
+  },
+  "splits": {
+   "n_groups": 352,
+   "test_records": 425,
+   "test_groups": 71,
+   "dev_records": 1701,
+   "label": "y_ctg3",
+   "table": [
+    {
+     "part": "fold 0",
+     "0": 264,
+     "1": 48,
+     "2": 28,
+     "All": 340,
+     "groups": 57
+    },
+    {
+     "part": "fold 1",
+     "0": 264,
+     "1": 47,
+     "2": 28,
+     "All": 339,
+     "groups": 55
+    },
+    {
+     "part": "fold 2",
+     "0": 266,
+     "1": 47,
+     "2": 29,
+     "All": 342,
+     "groups": 57
+    },
+    {
+     "part": "fold 3",
+     "0": 264,
+     "1": 47,
+     "2": 28,
+     "All": 339,
+     "groups": 58
+    },
+    {
+     "part": "fold 4",
+     "0": 266,
+     "1": 47,
+     "2": 28,
+     "All": 341,
+     "groups": 54
+    },
+    {
+     "part": "test",
+     "0": 331,
+     "1": 59,
+     "2": 35,
+     "All": 425,
+     "groups": 71
+    },
+    {
+     "part": "All",
+     "0": 1655,
+     "1": 295,
+     "2": 176,
+     "All": 2126,
+     "groups": 352
+    }
+   ]
+  },
+  "leakage_experiment": {
+   "random_row_cv": {
+    "accuracy": {
+     "mean": 0.956256,
+     "sd": 0.002576
+    },
+    "balanced_accuracy": {
+     "mean": 0.911288,
+     "sd": 0.005875
+    },
+    "macro_f1": {
+     "mean": 0.921782,
+     "sd": 0.004923
+    },
+    "recall_pathological": {
+     "mean": 0.928409,
+     "sd": 0.011782
+    },
+    "recall_suspect": {
+     "mean": 0.822373,
+     "sd": 0.013259
+    }
+   },
+   "exam_grouped_cv": {
+    "accuracy": {
+     "mean": 0.916275,
+     "sd": 0.004727
+    },
+    "balanced_accuracy": {
+     "mean": 0.856216,
+     "sd": 0.004994
+    },
+    "macro_f1": {
+     "mean": 0.857838,
+     "sd": 0.008082
+    },
+    "recall_pathological": {
+     "mean": 0.860227,
+     "sd": 0.013081
+    },
+    "recall_suspect": {
+     "mean": 0.757966,
+     "sd": 0.018033
+    }
+   }
+  }
+ }
+}

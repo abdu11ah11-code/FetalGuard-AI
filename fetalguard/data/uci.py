@@ -42,7 +42,7 @@ MORPH_CLASSES = {1: "A calm sleep", 2: "B REM sleep", 3: "C calm vigilance", 4: 
 
 
 def load_xls(path=UCI_XLS):
-    raw = pd.read_excel(path, sheet_name="Raw Data")
+    raw = pd.read_excel(path, sheet_name="Raw Data", engine="xlrd")
     raw = raw.dropna(subset=["FileName", "NSP"]).reset_index(drop=True)
     raw = raw[raw["FileName"].astype(str).str.strip() != ""]
     return raw.reset_index(drop=True)
@@ -69,7 +69,9 @@ def load(path_csv=KAGGLE_CSV, xls=UCI_XLS):
         df["exam_date"] = pd.to_datetime(raw["Date"], errors="coerce").to_numpy()
         df["seg_start"] = raw["b"].astype(float).to_numpy()
         df["seg_end"] = raw["e"].astype(float).to_numpy()
-        df["duration_s"] = (df["seg_end"] - df["seg_start"]) / 4.0  # b, e are 4 Hz sample indices (see report)
+        df["duration_s"] = df["seg_end"] - df["seg_start"]  # b, e are seconds: AC_csv == AC_count / (e - b)
+        for c in ("AC", "FM", "UC", "DL", "DS", "DP"):
+            df[f"{c}_count"] = raw[c].astype(float).to_numpy()
         df["morph_class"] = raw["CLASS"].astype(int).to_numpy()
         df["group_id"] = "uci_" + df["file_name"]
     else:
