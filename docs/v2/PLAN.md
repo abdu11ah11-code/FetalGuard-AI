@@ -1,0 +1,82 @@
+# FetalGuard AI v2: research-grade rebuild plan
+
+Owner: M Abdullah (UMT). Supervisor: Sir Tariq Mahmood.
+Status: Phase 1 in progress. This file is the single source of truth for scope, order and
+decisions; every phase PR updates the "Status" and "Decisions" sections.
+
+## 1. Goals
+
+1. Replace the v1 single-dataset demo (UCI, 2,126 rows, SisPorto features, expert 3-class labels)
+   with a multi-dataset, raw-signal pipeline whose results survive external validation.
+2. Report only measured numbers, with confidence intervals, and state every limitation.
+3. Ship a system a clinician could pilot in a research setting (not a certified medical device).
+
+## 2. Datasets
+
+| Dataset | Unit | Size | Signals | Labels used | Grouping key for splits |
+|---|---|---|---|---|---|
+| UCI Cardiotocography (= Kaggle fetal_health) | 1 exam segment | 2,126 rows | none (21 SisPorto features) | NSP 3-class (Normal / Suspect / Pathological), 10-class morphological pattern | source exam file (`FileName` from the original CTG.xls) |
+| CTU-UHB Intrapartum CTG (PhysioNet) | 1 recording = 1 delivery | 552 | FHR + UC, 4 Hz, up to 90 min | umbilical artery pH, BDecf, Apgar 1/5 | record (one per woman) |
+| JNU-CTG (Zenodo 21800730) | 1 recording | 20,769 from 12,606 pregnancies | FHR + UC, 4 Hz, 30 min | expert FIGO Normal / Abnormal, Apgar, neonatal asphyxia | pregnancy / patient id |
+
+The three datasets measure different things: UCI and JNU carry *CTG interpretation* labels
+(what an expert thought of the trace), CTU-UHB carries *outcome* labels (what happened to the
+baby). The project keeps those apart and never reports an outcome claim from an interpretation
+label.
+
+## 3. Phases
+
+### Phase 1: data engineering (this PR)
+- `fetalguard/data/*`: one loader per dataset returning a common schema (`record_id`,
+  `group_id`, `dataset`, signals or features, harmonised labels, clinical fields).
+- Dataset reports: size, classes, missingness, recording length, per-dataset figures.
+- `fetalguard/signal/*`: resampling to 4 Hz, gap detection, artifact (spike / jump / out-of-range)
+  removal, maternal-heart-rate (MHR) confusion heuristics, per-segment signal-quality score.
+- `fetalguard/features/figo.py`: FIGO 2015 / NICE 2022 features (baseline, variability,
+  accelerations, decelerations with early/late/variable/prolonged typing, Dawes-Redman-style STV,
+  LTV, sinusoidal check) plus a rule-based FIGO class; `uci_compat` produces the 21 UCI columns.
+- Feature validation: synthetic traces with known ground truth, distribution comparison against
+  UCI, and agreement with the 108 features JNU-CTG ships (once the download finishes).
+- `fetalguard/labels.py`: explicit mapping tables (3-class, 2-class, pH < 7.05, Apgar5 < 7,
+  asphyxia) and `fetalguard/splits.py`: grouped stratified splits with a leakage assertion.
+
+### Phase 2: modelling
+Classical (XGBoost, LightGBM, RF, SVM, LR + Optuna), deep (1D-CNN, CNN-LSTM, Transformer,
+multimodal FHR+UC+quality CNN after Petrozziello 2019), transfer (pre-train on JNU, fine-tune on
+UCI features and CTU-UHB signals), imbalance comparison (class weights vs focal loss vs SMOTE),
+stacking ensemble. All tuning strictly inside training folds.
+
+### Phase 3: evaluation
+Grouped stratified k-fold with bootstrap CIs; cross-dataset external validation; balanced accuracy,
+macro-F1, per-class recall (Pathological sensitivity first), ROC-AUC, PR-AUC, sensitivity at fixed
+FPR; reliability plots and ECE; MC dropout and conformal prediction; leakage audit, ablations,
+DeLong / McNemar / paired bootstrap tests; subgroup checks (gestational age, parity, signal quality,
+recording type).
+
+### Phase 4: explainability
+SHAP for feature models, Grad-CAM / integrated gradients on raw traces mapped back to time, and a
+templated clinician-facing explanation built from FIGO findings plus model attributions.
+
+### Phase 5: system
+FastAPI + PostgreSQL, auth and roles, raw CTG upload (CSV / WFDB), model registry and versions,
+audit log; dashboard with trace viewer, risk-region overlay, quality warning, uncertainty, patient
+history, PDF report; Docker, docker-compose, GitHub Actions, >= 80% coverage, ruff, monitoring,
+public deployment.
+
+### Phase 6: documentation
+Paper-style report, README, architecture diagrams, model card, dataset cards, viva slides, Q&A.
+
+## 4. Working rules
+- One branch and one PR per phase; every change is pushed.
+- Raw data never enters git (`data/external/` is ignored); scripts re-create everything.
+- Every number in a report is produced by a script in the repo and can be regenerated.
+- Seeds fixed (`SEED = 42`); splits are saved to `data/splits/` and versioned.
+
+## 5. Status
+| Phase | State | PR |
+|---|---|---|
+| 1 Data engineering | in progress | (opened at end of phase) |
+| 2-6 | not started | |
+
+## 6. Open decisions
+Listed at the end of each phase report (`docs/v2/phase1_report.md`, ...).
