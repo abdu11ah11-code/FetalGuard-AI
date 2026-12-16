@@ -66,16 +66,32 @@ Run on a Windows PC with the full archive (MD5 verified):
 - `info`: 20,769 recordings, 12,606 patients, 215 columns; Normal 9,598 (46.2%), Abnormal 11,171 (53.8%); 154 asphyxia recordings.
 - Our baseline (LB) against the dataset's own `F_BL`: correlation 0.974, mean absolute difference 1.33 bpm over 20,760 recordings.
 - Full `build`: 1 min 15 s for all 20,769 recordings. `baseline`: 18 s.
-- Patient-grouped 5-fold CV, Normal vs Abnormal: the 108 provided features reach ROC-AUC 0.986 ± 0.001
-  (balanced accuracy 0.933). The 21 UCI-style features reach ROC-AUC 0.867 ± 0.008 (balanced accuracy 0.793),
-  measured before the LTV and histogram fixes below.
+- Patient-grouped 5-fold CV, Normal vs Abnormal, 20,483 recordings (286 with more than 50% FHR missing
+  dropped): the 108 provided features reach ROC-AUC 0.986 ± 0.000 (balanced accuracy 0.933); the 21 UCI-style
+  features reach ROC-AUC 0.868 ± 0.003 (balanced accuracy 0.787).
 - The 0.986 is likely optimistic: the FIGO label was probably assigned from the same signal measurements,
   so treat it as an upper bound.
 
-The first real run showed two scale problems, now fixed: LTV used the raw 4 Hz max-min (MLTV ≈ 25, UCI ≈ 8)
-and Min/Max/Width were driven by artefact spikes. LTV now uses a 5th-95th percentile range of 1-second
-means, and both LTV and the histogram ignore samples more than 60 bpm from the local baseline. A handful of
-recordings are almost entirely missing; `baseline` drops those with more than 50% FHR missing.
+Feature scales after the fixes (mean / median, JNU vs UCI):
+
+| Feature | JNU-CTG | UCI |
+|---|---|---|
+| LB | 140.4 / 140 | 133.3 / 133 |
+| ASTV | 39.2 / 37.9 | 47.0 / 49 |
+| MSTV | 1.81 / 1.75 | 1.33 / 1.2 |
+| ALTV | 7.2 / 3.3 | 9.9 / 0 |
+| MLTV | 16.3 / 15.6 | 8.2 / 7.4 |
+| Width | 68.4 / 65 | 70.5 / 67.5 |
+| Min | 109.4 / 111 | 93.6 / 93 |
+| Max | 177.7 / 176 | 164.0 / 162 |
+| Nmax | 2.8 / 2 | 4.1 / 3 |
+
+The first real run had LTV computed as the raw 4 Hz max-min (MLTV ≈ 25) and Min/Max/Width pinned by artefact
+spikes. LTV now uses a 5th-95th percentile range of 1-second means, and LTV and the histogram ignore samples
+more than 60 bpm from the local baseline. That brought ALTV and Width close to UCI. MLTV is still about twice
+UCI's: SisPorto's exact LTV definition isn't public, so don't feed JNU MLTV into a UCI-trained model (drop it
+or rescale it). The higher LB, Min and Max reflect a different cohort (antepartum, Chinese hospital), not a bug.
+The fixes did not change the 21-feature score (0.867 → 0.868).
 
 The download is slow from some networks (≈1-4 MB/min). The downloader resumes after drops and refuses a
 resume that starts at the wrong byte offset, which corrupted one manual attempt.
