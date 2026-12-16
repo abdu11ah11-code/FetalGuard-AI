@@ -5,7 +5,8 @@ What can be checked, and is reported:
 
 1. Ground truth on synthetic traces (tests/test_v2_signal_features.py).
 2. STV epoch calibration: SisPorto's "difference between adjacent signals" does not state the epoch.
-   Candidate epochs are scored on CTU-UHB by how close MSTV / ASTV medians come to UCI's; the chosen
+   Candidate epochs are scored on the first 30 min of CTU-UHB (first stage of labour, accelerations
+   and decelerations masked) by how close MSTV / ASTV medians come to UCI's; the chosen
    epoch is then checked on JNU-CTG (antepartum, like UCI), which was not used to choose it.
 3. Distribution agreement of all 21 UCI features: UCI vs CTU-UHB (last 30 min) vs JNU-CTG, as
    medians, IQRs and the standardised median difference |median - median_UCI| / IQR_UCI.
@@ -29,7 +30,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
 from fetalguard.data import ctu_uhb, jnu, uci  # noqa: E402
-from fetalguard.features.uci_compat import UCI_FEATURES, sisporto_stv  # noqa: E402
+from fetalguard.features.uci_compat import UCI_FEATURES, mask_events, sisporto_stv  # noqa: E402
 from fetalguard.paths import PROCESSED, REPORTS, SEED  # noqa: E402
 from fetalguard.signal.preprocess import preprocess  # noqa: E402
 
@@ -99,8 +100,8 @@ def main():
     sig = []
     for rid in ctu_meta["record_id"]:
         fhr, uc = ctu_uhb.read_record(rid.removeprefix("ctu_"))
-        p = preprocess(fhr[-30 * 60 * 4:], uc[-30 * 60 * 4:])
-        sig.append((rid, p.fhr))
+        p = preprocess(fhr[: 30 * 60 * 4], uc[: 30 * 60 * 4])  # first 30 min: first stage, closest to UCI
+        sig.append((rid, mask_events(p.fhr)))
     ctu_stv = stv_by_epoch(sig)
     res["stv_epoch_ctu"] = epoch_scores(ctu_stv, ref)
     best = min(res["stv_epoch_ctu"], key=lambda e: res["stv_epoch_ctu"][e]["score"])
@@ -109,15 +110,16 @@ def main():
 
     others = {}
     ctu_t = pd.read_csv(PROCESSED / "ctu_uhb_table.csv")
-    others["CTU_last30"] = ctu_t[["record_id"] + [c for c in ctu_t.columns if c.startswith("last30_uci_")]].rename(
-        columns=lambda c: c.replace("last30_", ""))
+    for w in ("first30", "last30"):
+        others[f"CTU_{w}"] = ctu_t[["record_id"] + [c for c in ctu_t.columns if c.startswith(f"{w}_uci_")]].rename(
+            columns=lambda c, w=w: c.replace(f"{w}_", ""))
     if jnu.available():
         meta = jnu.load()
         sample = meta.sample(min(a.jnu_sample, len(meta)), random_state=SEED)
         js = []
         for rid in sample["record_id"]:
             fhr, uc = jnu.read_record(rid)
-            js.append((rid, preprocess(fhr, uc).fhr))
+            js.append((rid, mask_events(preprocess(fhr, uc).fhr)))
         jnu_stv = stv_by_epoch(js)
         res["stv_epoch_jnu_check"] = epoch_scores(jnu_stv, ref)
         if (PROCESSED / "jnu_table.csv").exists():

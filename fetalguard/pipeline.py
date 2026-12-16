@@ -5,6 +5,7 @@
 
 Windows
     all      the whole recording
+    first30  the first 30 minutes (CTU-UHB: first stage of labour; used to compare with UCI)
     last30   the final 30 minutes (CTU-UHB: the minutes closest to delivery, the usual analysis
              window in CTU-UHB studies, e.g. Spilka 2016, Petrozziello 2019)
 """
@@ -23,6 +24,8 @@ def _window(arr, fs, window):
         return arr
     if window == "last30":
         return arr[-int(30 * 60 * fs):]
+    if window == "first30":
+        return arr[: int(30 * 60 * fs)]
     raise ValueError(window)
 
 

@@ -87,7 +87,20 @@ def histogram(fhr):
     }
 
 
-def extract(fhr, uc=None, fs=FS, stv_epoch_s=STV_EPOCH_S):
+def mask_events(fhr, fs=FS):
+    """FHR with accelerations and decelerations set to NaN (variability is assessed on baseline segments)."""
+    x = np.asarray(fhr, float)
+    lb, base = figo.global_baseline(x, fs)
+    if np.isnan(lb):
+        return x.copy()
+    base = np.where(np.isnan(base), lb, base)
+    ev = figo.detect_events(x, base, fs)
+    y = x.copy()
+    y[figo._event_mask(len(x), ev)] = np.nan
+    return y
+
+
+def extract(fhr, uc=None, fs=FS, stv_epoch_s=STV_EPOCH_S, exclude_events=True):
     x = np.asarray(fhr, float)
     seconds = max(np.sum(~np.isnan(x)) / fs, 1.0)  # rates per second of *valid* signal
     lb, base = figo.global_baseline(x, fs)
@@ -99,8 +112,11 @@ def extract(fhr, uc=None, fs=FS, stv_epoch_s=STV_EPOCH_S):
     ev = figo.detect_events(x, base, fs, None, ctx)
     acc = [e for e in ev if e.kind == "acceleration"]
     dec = [e for e in ev if e.kind == "deceleration"]
-    astv, mstv = sisporto_stv(x, fs, stv_epoch_s)
-    altv, mltv = sisporto_ltv(x, fs)
+    xv = x.copy()
+    if exclude_events:
+        xv[figo._event_mask(len(x), ev)] = np.nan
+    astv, mstv = sisporto_stv(xv, fs, stv_epoch_s)
+    altv, mltv = sisporto_ltv(xv, fs)
     out.update({
         "LB": float(np.round(lb)),
         "AC": len(acc) / seconds,

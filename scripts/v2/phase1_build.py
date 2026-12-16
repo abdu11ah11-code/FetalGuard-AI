@@ -193,7 +193,7 @@ def build_ctu(summary, jobs):
     t = time.time()
     print(f"CTU-UHB: processing {len(meta)} recordings...")
     feats = process_dataset(meta, lambda rid: ctu_uhb.read_record(rid.removeprefix("ctu_")), 4.0,
-                            windows=("all", "last30"), n_jobs=jobs, gest_col="gest_weeks")
+                            windows=("all", "first30", "last30"), n_jobs=jobs, gest_col="gest_weeks")
     table = meta.merge(feats, on="record_id")
     table.to_csv(PROCESSED / "ctu_uhb_table.csv", index=False)
     s = _raw_summary(table, feats, labels.LABEL_COLUMNS,

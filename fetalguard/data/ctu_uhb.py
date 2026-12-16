@@ -67,21 +67,21 @@ def read_header(path):
     sigs = []
     for ln in lines[1: 1 + int(nsig)]:
         p = ln.split()
-        gain = float(re.match(r"[\d.]+", p[2]).group())
-        sigs.append({"file": p[0], "fmt": int(p[1]), "gain": gain, "baseline": int(p[4]) if len(p) > 4 else 0,
-                     "name": p[-1]})
+        m = re.match(r"([\d.]+)(?:\((-?\d+)\))?", p[2])  # gain(baseline)/units
+        adc_zero = int(p[4]) if len(p) > 4 else 0
+        base = int(m.group(2)) if m.group(2) is not None else adc_zero  # WFDB: baseline defaults to ADC zero
+        sigs.append({"file": p[0], "fmt": int(p[1]), "gain": float(m.group(1)), "baseline": base, "name": p[-1]})
     info = {}
     for ln in lines[1 + int(nsig):]:
         if not ln.startswith("#"):
             continue
-        m = re.match(r"#\s*(.+?)\s{2,}(\S+)\s*$", ln)
-        if m and m.group(1).strip() in CLINICAL:
-            v = m.group(2)
+        key, v = ln[1:14].strip(), ln[14:].strip()  # fixed-width "#Key<pad to 13>value"
+        if key in CLINICAL:
             try:
                 v = float(v)
             except ValueError:
                 v = np.nan
-            info[CLINICAL[m.group(1).strip()]] = v
+            info[CLINICAL[key]] = v
     return {"record": rec, "nsig": int(nsig), "fs": float(fs), "n_samples": int(nsamp), "signals": sigs, "clinical": info}
 
 

@@ -278,11 +278,12 @@ def extract(fhr, uc=None, fs=FS, gest_weeks=None, return_events=False):
         "decel_area_bpm_min": float(sum(e.amplitude * e.duration_s / 60 / 2 for e in dec)),
         "n_contractions": len(ctx),
         "contractions_per_10min": len(ctx) * per10,
-        "decel_with_contraction_frac": len(matched) / len(ctx) if ctx else 0.0,
+        "matched_decels_per_contraction": len(matched) / len(ctx) if ctx else 0.0,
         "var_amp_median_bpm": float(np.nanmedian(amps)) if np.any(~np.isnan(amps)) else np.nan,
         "var_reduced_min": float(np.nansum(amps < 5)),
         "var_increased_min": float(np.nansum(amps > 25)),
-        "var_normal_frac": float(np.nanmean((amps >= 5) & (amps <= 25))) if np.any(~np.isnan(amps)) else np.nan,
+        "var_assessable_min": float(np.sum(~np.isnan(amps))),
+        "var_normal_frac": float(np.mean((amps[~np.isnan(amps)] >= 5) & (amps[~np.isnan(amps)] <= 25))) if np.any(~np.isnan(amps)) else np.nan,
         "stv_ms": stv,
         "ltv_ms": ltv,
         "sinusoidal_min": sinusoidal_minutes(x, base, fs),
@@ -290,6 +291,14 @@ def extract(fhr, uc=None, fs=FS, gest_weeks=None, return_events=False):
     if return_events:
         return feats, ev, ctx
     return feats
+
+
+# Minutes of abnormal variability needed before it counts as a *suspicious* feature. FIGO 2015 only
+# gives pathological durations (> 50 min reduced, > 30 min increased); for the suspicious tier the
+# NICE NG229 (2022) "non-reassuring" durations are used (reduced 30-50 min; increased 15-25 min ~ 15).
+# Isolated minutes above 25 bpm are usually residual event edges, not saltatory variability.
+SUSP_REDUCED_MIN = 30
+SUSP_INCREASED_MIN = 15
 
 
 def figo_class(f):
@@ -307,12 +316,12 @@ def figo_class(f):
         susp.append(f"baseline {lb:.0f} bpm outside 110-160")
     if f["var_reduced_min"] > 50:
         patho.append(f"reduced variability for {f['var_reduced_min']:.0f} min (> 50)")
-    elif f["var_reduced_min"] > 0 and f["var_normal_frac"] < 0.5:
-        susp.append("reduced variability")
+    elif f["var_reduced_min"] >= SUSP_REDUCED_MIN:
+        susp.append(f"reduced variability for {f['var_reduced_min']:.0f} min")
     if f["var_increased_min"] > 30:
         patho.append(f"increased (saltatory) variability for {f['var_increased_min']:.0f} min (> 30)")
-    elif f["var_increased_min"] > 0:
-        susp.append("increased variability")
+    elif f["var_increased_min"] >= SUSP_INCREASED_MIN:
+        susp.append(f"increased variability for {f['var_increased_min']:.0f} min")
     if f["sinusoidal_min"] >= 30:
         patho.append(f"sinusoidal pattern for {f['sinusoidal_min']:.0f} min")
     if f["max_decel_duration_s"] > 300:
