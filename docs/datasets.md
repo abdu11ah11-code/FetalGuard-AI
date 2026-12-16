@@ -59,6 +59,27 @@ X, ids = jnu_ctg.load_signals()                     # (n, 2, 7200) array for a 1
 5. **Cite it.** CC BY 4.0 requires attribution: Bai J. et al., *JNU-CTG: A Large-Scale Continuous
    Cardiotocography Dataset for Fetal Well-being Assessment*, Zenodo, doi:10.5281/zenodo.21800730 (2026).
 
+## Checked on the real data (December 2026)
+
+Run on a Windows PC with the full archive (MD5 verified):
+
+- `info`: 20,769 recordings, 12,606 patients, 215 columns; Normal 9,598 (46.2%), Abnormal 11,171 (53.8%); 154 asphyxia recordings.
+- Our baseline (LB) against the dataset's own `F_BL`: correlation 0.974, mean absolute difference 1.33 bpm over 20,760 recordings.
+- Full `build`: 1 min 15 s for all 20,769 recordings. `baseline`: 18 s.
+- Patient-grouped 5-fold CV, Normal vs Abnormal: the 108 provided features reach ROC-AUC 0.986 ± 0.001
+  (balanced accuracy 0.933). The 21 UCI-style features reach ROC-AUC 0.867 ± 0.008 (balanced accuracy 0.793),
+  measured before the LTV and histogram fixes below.
+- The 0.986 is likely optimistic: the FIGO label was probably assigned from the same signal measurements,
+  so treat it as an upper bound.
+
+The first real run showed two scale problems, now fixed: LTV used the raw 4 Hz max-min (MLTV ≈ 25, UCI ≈ 8)
+and Min/Max/Width were driven by artefact spikes. LTV now uses a 5th-95th percentile range of 1-second
+means, and both LTV and the histogram ignore samples more than 60 bpm from the local baseline. A handful of
+recordings are almost entirely missing; `baseline` drops those with more than 50% FHR missing.
+
+The download is slow from some networks (≈1-4 MB/min). The downloader resumes after drops and refuses a
+resume that starts at the wrong byte offset, which corrupted one manual attempt.
+
 ## Sources
 
 - JNU-CTG on Zenodo: https://zenodo.org/records/21800730 (README and archive inspected directly)

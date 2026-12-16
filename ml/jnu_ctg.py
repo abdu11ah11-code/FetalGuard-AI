@@ -71,7 +71,11 @@ def _download_resumable(url, part, retries=50, timeout=120):
             req.add_header("Range", f"bytes={start}-")
         try:
             with urllib.request.urlopen(req, timeout=timeout) as r, open(part, "ab" if start else "wb") as f:
-                if start and r.status != 206:  # server ignored the range: start over
+                cr = r.headers.get("Content-Range", "")
+                if start and r.status == 206 and not cr.startswith(f"bytes {start}-"):
+                    # partial content from the wrong offset: appending it would corrupt the file
+                    raise OSError(f"unexpected Content-Range {cr!r} for resume at byte {start}")
+                if start and r.status != 206:  # server ignored the range and sent the whole file
                     f.seek(0)
                     f.truncate()
                     start = 0
@@ -226,8 +230,14 @@ def grouped_cv_baseline(X, y, groups, n_splits=5):
     return np.array(aucs), np.array(baccs)
 
 
-def run_baseline(data_dir=DATA_DIR, features_csv=FEATURES_CSV):
+def run_baseline(data_dir=DATA_DIR, features_csv=FEATURES_CSV, max_missing=0.5):
+    """Score both feature sets. Recordings with more than `max_missing` of FHR missing are left out of both."""
     meta = load_metadata(data_dir)
+    if Path(features_csv).exists() and max_missing is not None:
+        miss = pd.read_csv(features_csv, usecols=["record_id", "fhr_missing"]).set_index("record_id")["fhr_missing"]
+        keep = meta["record_id"].map(miss).fillna(1.0) <= max_missing
+        print(f"Dropping {int((~keep).sum())} recordings with > {max_missing:.0%} FHR missing")
+        meta = meta[keep].reset_index(drop=True)
     y, groups = meta[LABEL_COL].astype(int), meta["patient_id"]
     sets = {"108 provided features": meta[provided_feature_columns(meta)]}
     if Path(features_csv).exists():

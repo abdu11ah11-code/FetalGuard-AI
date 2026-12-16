@@ -17,6 +17,8 @@ Known gaps
 """
 from __future__ import annotations
 
+import warnings
+
 import numpy as np
 import pandas as pd
 
@@ -97,19 +99,34 @@ def short_term_variability(fhr, fs=FS):
     return float(100.0 * np.mean(d < 1.0)), float(np.mean(d))
 
 
-def long_term_variability(fhr, fs=FS):
-    """LTV per minute = max - min FHR in that minute.
+def _artefact_free(fhr, base_curve, max_dev=60.0):
+    """Drop samples more than max_dev bpm from the local baseline (probe jumps, maternal pick-up)."""
+    x = np.asarray(fhr, float).copy()
+    if base_curve is not None:
+        x[np.abs(x - base_curve) > max_dev] = np.nan
+    return x
 
-    Returns (ALTV % of minutes with LTV < 5 bpm, MLTV mean LTV).
+
+def long_term_variability(fhr, fs=FS, base_curve=None):
+    """LTV per minute = robust range (5th to 95th percentile) of the 1-second FHR means in that minute.
+
+    Working on 1-second means and a percentile range keeps single-sample artefact spikes from
+    inflating LTV. Returns (ALTV % of minutes with LTV < 5 bpm, MLTV mean LTV).
     """
-    w = int(60 * fs)
-    n = len(fhr) // w
+    x = _artefact_free(fhr, base_curve)
+    n = int(len(x) // fs)
+    if n < 60:
+        return float("nan"), float("nan")
+    with np.errstate(all="ignore"), warnings.catch_warnings():
+        warnings.simplefilter("ignore", RuntimeWarning)
+        sec = np.nanmean(x[: int(n * fs)].reshape(n, int(fs)), axis=1)
     ltv = []
-    for i in range(n):
-        seg = np.asarray(fhr[i * w:(i + 1) * w], float)
+    for m in range(n // 60):
+        seg = sec[m * 60:(m + 1) * 60]
         seg = seg[~np.isnan(seg)]
-        if seg.size >= w // 2:
-            ltv.append(seg.max() - seg.min())
+        if seg.size >= 30:
+            lo, hi = np.percentile(seg, [5, 95])
+            ltv.append(hi - lo)
     if not ltv:
         return float("nan"), float("nan")
     ltv = np.asarray(ltv)
@@ -177,7 +194,7 @@ def extract_uci_features(fhr_raw, uc_raw, fs=FS):
     dl = [d for d in decels if d[2] < 120 and d[3] < 45]       # light: everything else
 
     astv, mstv = short_term_variability(fhr, fs)
-    altv, mltv = long_term_variability(fhr, fs)
+    altv, mltv = long_term_variability(fhr, fs, base_curve)
 
     feats = {
         "LB": lb,
@@ -192,7 +209,7 @@ def extract_uci_features(fhr_raw, uc_raw, fs=FS):
         "ALTV": round(altv, 1),
         "MLTV": round(mltv, 2),
     }
-    feats.update(histogram_features(fhr))
+    feats.update(histogram_features(_artefact_free(fhr, base_curve)))
     return feats
 
 

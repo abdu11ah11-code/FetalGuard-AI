@@ -97,3 +97,13 @@ def test_build_feature_table(fake_jnu, tmp_path):
 def test_missing_dataset_message(tmp_path):
     with pytest.raises(FileNotFoundError, match="download"):
         jnu_ctg.load_metadata(tmp_path / "nope")
+
+
+def test_ltv_and_histogram_ignore_artefact_spikes():
+    fhr, uc = synthetic_trace()
+    clean = extract_uci_features(fhr, uc)
+    spiky = fhr.copy()
+    spiky[::400] = 215  # isolated one-sample spikes, like maternal pick-up or probe jumps
+    f = extract_uci_features(spiky, uc)
+    assert abs(f["MLTV"] - clean["MLTV"]) < 1.5
+    assert f["Max"] < 170 and f["Width"] < 60
