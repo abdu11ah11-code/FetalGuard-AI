@@ -45,7 +45,7 @@ pip install -r requirements.txt
 python ml\preprocessing.py      # download UCI data (falls back to the bundled copy offline)
 python ml\eda.py                # charts -> reports\
 python ml\train.py              # ~3 minutes: experiments, tuning, holdout, calibration, SHAP -> models\
-python -m pytest -q             # 22 tests
+python -m pytest -q             # 28 tests
 
 cd frontend; npm install; npm run build; cd ..
 python -m backend.seed_demo     # optional: 70 demo assessments so the dashboard isn't empty
@@ -147,6 +147,21 @@ FetalGuard-AI/
   tests/                    test_preprocessing.py, test_prediction.py (22 tests)
   reports/                  EDA charts, project report, viva slides
 ```
+
+## Larger dataset: JNU-CTG (optional)
+
+The UCI data has 2,126 records. The largest open CTG dataset, **JNU-CTG** (20,769 thirty-minute antepartum
+recordings from 12,606 pregnancies, raw FHR + UC, expert FIGO Normal/Abnormal labels, CC BY 4.0), can be
+downloaded and turned into the same 21 features:
+
+```bash
+python ml/jnu_ctg.py download   # 157 MB from Zenodo -> data/external/ (git-ignored)
+python ml/jnu_ctg.py build      # UCI-style features -> data/processed/jnu_ctg_uci_features.csv
+python ml/jnu_ctg.py baseline   # patient-grouped CV, Normal vs Abnormal
+```
+
+See [`docs/datasets.md`](docs/datasets.md) for the comparison with every other public CTG dataset and the
+caveats (binary labels, approximated features, patient-level splitting).
 
 ## Limitations
 

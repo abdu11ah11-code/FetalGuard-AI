@@ -9,3 +9,6 @@ frontend/dist/
 frontend/*.tsbuildinfo
 .DS_Store
 frontend/dist-demo/
+
+# large external datasets (downloaded by ml/jnu_ctg.py)
+data/external/
