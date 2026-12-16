@@ -12,3 +12,6 @@ frontend/dist-demo/
 
 # large external datasets (downloaded by ml/jnu_ctg.py)
 data/external/
+
+# v2: large derived tables are rebuilt by scripts/v2/phase1_build.py
+data/processed/v2/jnu_table.csv
