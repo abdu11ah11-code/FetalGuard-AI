@@ -55,6 +55,44 @@ def _md5(path, chunk=1 << 20):
     return h.hexdigest()
 
 
+def _download_resumable(url, part, retries=50, timeout=120):
+    """Fetch url into `part`, resuming with HTTP Range after timeouts or dropped connections.
+
+    Zenodo can be slow (~1 MB/min on some connections), so a single request often dies part way.
+    """
+    import time
+
+    for attempt in range(1, retries + 1):
+        start = part.stat().st_size if part.exists() else 0
+        if start >= ZIP_BYTES:
+            return
+        req = urllib.request.Request(url, headers={"User-Agent": "fetalguard-ai-downloader"})
+        if start:
+            req.add_header("Range", f"bytes={start}-")
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as r, open(part, "ab" if start else "wb") as f:
+                cr = r.headers.get("Content-Range", "")
+                if start and r.status == 206 and not cr.startswith(f"bytes {start}-"):
+                    # partial content from the wrong offset: appending it would corrupt the file
+                    raise OSError(f"unexpected Content-Range {cr!r} for resume at byte {start}")
+                if start and r.status != 206:  # server ignored the range and sent the whole file
+                    f.seek(0)
+                    f.truncate()
+                    start = 0
+                done = start
+                while block := r.read(1 << 16):
+                    f.write(block)
+                    done += len(block)
+                    print(f"\r  {done / 1e6:6.1f} / {ZIP_BYTES / 1e6:.1f} MB", end="", flush=True)
+            print()
+            if part.stat().st_size >= ZIP_BYTES:
+                return
+        except (OSError, TimeoutError) as exc:  # URLError, socket timeouts, connection resets
+            print(f"\n  interrupted ({type(exc).__name__}: {exc}); retry {attempt}/{retries} in 10 s")
+            time.sleep(10)
+    raise RuntimeError(f"Download incomplete after {retries} attempts; run the command again to resume.")
+
+
 def download(dest_dir=EXTERNAL_DIR, url=ZIP_URL, force=False):
     """Download the archive (resumable), check its MD5 and extract it. Returns the dataset folder."""
     dest_dir = Path(dest_dir)
@@ -68,22 +106,10 @@ def download(dest_dir=EXTERNAL_DIR, url=ZIP_URL, force=False):
 
     if not zip_path.exists() or zip_path.stat().st_size != ZIP_BYTES or force:
         part = zip_path.with_suffix(".zip.part")
-        start = part.stat().st_size if part.exists() and not force else 0
-        req = urllib.request.Request(url, headers={"User-Agent": "fetalguard-ai-downloader"})
-        if start:
-            req.add_header("Range", f"bytes={start}-")
-        print(f"Downloading JNU-CTG ({ZIP_BYTES / 1e6:.0f} MB) from Zenodo...")
-        with urllib.request.urlopen(req, timeout=60) as r, open(part, "ab" if start else "wb") as f:
-            if start and r.status != 206:  # server ignored the range: start over
-                f.seek(0)
-                f.truncate()
-                start = 0
-            done = start
-            while block := r.read(1 << 20):
-                f.write(block)
-                done += len(block)
-                print(f"\r  {done / 1e6:6.1f} / {ZIP_BYTES / 1e6:.1f} MB", end="", flush=True)
-        print()
+        if force and part.exists():
+            part.unlink()
+        print(f"Downloading JNU-CTG ({ZIP_BYTES / 1e6:.0f} MB) from Zenodo (resumes after errors)...")
+        _download_resumable(url, part)
         part.replace(zip_path)
 
     print("Checking MD5...", end=" ")
@@ -204,8 +230,14 @@ def grouped_cv_baseline(X, y, groups, n_splits=5):
     return np.array(aucs), np.array(baccs)
 
 
-def run_baseline(data_dir=DATA_DIR, features_csv=FEATURES_CSV):
+def run_baseline(data_dir=DATA_DIR, features_csv=FEATURES_CSV, max_missing=0.5):
+    """Score both feature sets. Recordings with more than `max_missing` of FHR missing are left out of both."""
     meta = load_metadata(data_dir)
+    if Path(features_csv).exists() and max_missing is not None:
+        miss = pd.read_csv(features_csv, usecols=["record_id", "fhr_missing"]).set_index("record_id")["fhr_missing"]
+        keep = meta["record_id"].map(miss).fillna(1.0) <= max_missing
+        print(f"Dropping {int((~keep).sum())} recordings with > {max_missing:.0%} FHR missing")
+        meta = meta[keep].reset_index(drop=True)
     y, groups = meta[LABEL_COL].astype(int), meta["patient_id"]
     sets = {"108 provided features": meta[provided_feature_columns(meta)]}
     if Path(features_csv).exists():
