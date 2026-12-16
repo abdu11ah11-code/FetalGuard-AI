@@ -76,8 +76,9 @@ def dist_table(ref, others):
 
 
 def jnu_agreement(table, meta):
-    prov = [c for c in meta.columns if c.startswith(("F_", "U_", "FU_", "NetFea_"))]
-    m = table[["record_id"] + [c for c in table.columns if c.startswith(("figo_", "uci_")) and table[c].dtype != object]].merge(
+    num = pd.api.types.is_numeric_dtype
+    prov = [c for c in meta.columns if c.startswith(("F_", "U_", "FU_", "NetFea_")) and num(meta[c])]
+    m = table[["record_id"] + [c for c in table.columns if c.startswith(("figo_", "uci_")) and num(table[c])]].merge(
         meta[["record_id"] + prov], on="record_id")
     rows = []
     for c in [c for c in m.columns if c.startswith(("figo_", "uci_"))]:

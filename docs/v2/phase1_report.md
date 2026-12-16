@@ -104,8 +104,49 @@ estimate will have wide confidence intervals, and Phase 3 will report them.
 
 ### 2.3 JNU-CTG
 
-_Pending: the 157 MB archive was still downloading on this PC when this report was written. This
-section is filled by re-running `phase1_build.py`, which adds `summary.json["jnu"]`._
+| | |
+|---|---|
+| Recordings | 20,769 antepartum recordings, all exactly 30 min (7,200 samples at 4 Hz) |
+| Pregnancies (`patient_id`, the grouping key) | **12,606**; 1.65 recordings each on average (median 1, max 10) |
+| Expert FIGO label | Normal 9,598 (46.2 %), **Abnormal 11,171 (53.8 %)** |
+| Neonatal asphyxia | 154 recordings (0.74 %; 58 recordings have no value) |
+| Apgar 1 min < 7 / 5 min < 7 | 207 (1.0 %) / 52 (0.25 %) |
+| Composite adverse | 198 (0.95 %) |
+| Metadata | 215 columns, including 108 engineered signal features shipped with the data |
+| Most-missing clinical fields | placenta and membrane defect sizes (> 98 %), cervical laceration depth (95 %), fetal presentation (52 %), fetal biometry (29 %), labour stage times (18-26 %) |
+| No pH | there is no cord blood gas, so acidaemia can't be a JNU target |
+
+Signal quality is far better than CTU-UHB's, as expected for antepartum monitoring: median score
+0.996 (IQR 0.961-1.000); 18,416 good, 1,842 acceptable, 511 poor. Median FHR signal loss is 0 %
+(75th percentile 1.6 %). 387 recordings have a maternal-rate flag, covering at most 10 % of a
+recording. 29 recordings have no determinable baseline.
+
+**Third finding: the expert FIGO label is not associated with neonatal outcome in JNU.** Asphyxia
+occurs in 0.75 % of Normal-labelled and 0.74 % of Abnormal-labelled recordings (72 of 9,568 vs 82 of
+11,143). The FIGO label measures trace morphology, not outcome. A model trained to reproduce it
+learns expert reading, and its "abnormal" output should not be presented as a risk of asphyxia.
+The project keeps the two kinds of target apart for this reason.
+
+Poor quality goes with the Abnormal label (73 % Abnormal among poor traces, 52 % among good).
+That is a smaller version of the CTU-UHB confound, and Phase 3 will stratify by quality.
+
+The rule-based FIGO class against the experts' label: of 17,582 recordings the rules call Normal,
+the experts call 47 % Abnormal. Of the 3,158 the rules call Suspicious or Pathological, 91 % are
+Abnormal. The rules' sensitivity for the expert label is 25.6 % and their specificity is 96.8 %.
+The FIGO 2015 rules are written for intrapartum traces, and their reduced-variability threshold
+(> 50 min) can't be met in a 30-min recording. The JNU experts apply stricter antepartum readings,
+probably including reactivity (accelerations), which the intrapartum rules don't require. This is
+why the expert label, not the rules, is the JNU target.
+
+The README defines the label only as "Normal or Abnormal following the FIGO diagnostic criteria"
+from two senior obstetricians with consensus on disagreements. It does not say whether "Abnormal"
+covers Suspicious, so the UCI-to-JNU mapping in section 3 remains an assumption.
+
+`gestational_age` is stored as text in weeks+days ("40+3"), and Phase 2 parses it.
+
+Split saved to `data/splits/jnu.csv`, stratified on the expert label and grouped by pregnancy: the
+test set has 4,154 recordings from 2,583 pregnancies, and the dev set has 5 folds of about 3,320
+recordings from 1,954-2,041 pregnancies each.
 
 ## 3. Label strategy
 
@@ -120,8 +161,9 @@ section is filled by re-running `phase1_build.py`, which adds `summary.json["jnu
 
 Interpretation labels (UCI, JNU) and outcome labels (CTU-UHB, JNU outcomes) are kept apart, and no
 outcome claim will be made from an interpretation label. Mapping UCI to the JNU binary label assumes
-JNU "Abnormal" means FIGO Suspicious or Pathological. That assumption is checked against the JNU
-data dictionary in section 2.3.
+JNU "Abnormal" means FIGO Suspicious or Pathological. The JNU documentation doesn't settle this
+(section 2.3), so it stays an assumption. The 53.8 % Abnormal rate in a routine antepartum cohort
+suggests the label does include Suspicious traces.
 
 ## 4. Feature validation against the UCI definitions
 
@@ -129,24 +171,46 @@ data dictionary in section 2.3.
 UCI has no raw signals and SisPorto's code is not public, so a sample-by-sample check is impossible.
 Three checks were run instead:
 1. Ground truth on synthetic traces: 16 tests, all passing.
-2. Distribution agreement between UCI and the same 21 features computed from CTU-UHB, measured as
-   |median - median_UCI| / IQR_UCI. The JNU comparison is added with section 2.3.
-3. Agreement with the 108 engineered features that JNU-CTG ships (pending the download).
+2. Distribution agreement between UCI and the same 21 features computed from CTU-UHB and JNU-CTG,
+   measured as |median - median_UCI| / IQR_UCI.
+3. Agreement, per recording, with the 108 engineered features that JNU-CTG ships, computed
+   independently by the dataset authors (section 4.4).
 
 ### 4.2 STV definition calibration
 SisPorto defines abnormal STV as "difference between adjacent signals < 1 bpm" but doesn't state
 the epoch length. Epochs from 0.25 to 3.75 s were scored on the first 30 minutes of CTU-UHB (first
 stage, with accelerations and decelerations masked). **1.0 s** came closest to UCI (MSTV median
-1.36 vs 1.20; ASTV 54 % vs 49 %) and is the default. JNU is the held-out check (pending).
+1.36 vs 1.20; ASTV 54 % vs 49 %) and is the default.
 
-### 4.3 Agreement per feature (UCI vs CTU-UHB first 30 min)
+On the held-out JNU sample (3,000 recordings), 1.0 s gives MSTV 1.68 and ASTV 38 % (standardised
+difference 0.85), while 0.5 s would have matched better (MSTV 1.18, ASTV 44 %; 0.20). The best
+epoch does not transfer between the two cohorts. The likely reason is that STV depends on the
+monitor and its autocorrelation smoothing, which differ between the Czech, Chinese and Portuguese
+hospitals. **ASTV and MSTV are therefore comparable only within a dataset, not across datasets**,
+and 1.0 s stays the default because it was chosen before looking at JNU.
 
-| Agreement | Features (standardised median difference) |
-|---|---|
-| Good (< 0.4) | LB 0.36, AC 0.12, UC 0.05, ASTV 0.19, MSTV 0.16, ALTV 0.00, Mode 0.05, Mean 0.01, Median 0.05, Min 0.21, Max 0.36, Width 0.34, Tendency 0.00 |
-| Expected shift | DL 0.97: labour has more decelerations than UCI's mostly antepartum segments. DS and DP are 0 in both. |
-| Not reproducible | MLTV (18.4 vs 7.4 bpm; 1.78), Variance (130 vs 7 bpm²; 5.6), Nmax (6 vs 3), Nzeros (7 vs 0) |
-| Not derivable | FM: raw FHR/UC files have no movement channel |
+### 4.3 Agreement per feature
+
+Standardised median difference against UCI (full table: `reports/v2/phase1/uci_feature_distribution_comparison.csv`):
+
+| Feature | CTU-UHB first 30 min | JNU-CTG | Verdict |
+|---|---|---|---|
+| LB | 0.36 | 0.50 | agrees; differences match the populations (138-140 vs 133 bpm) |
+| AC | 0.12 | 0.04 | agrees |
+| UC | 0.05 | 0.01 | agrees |
+| DL | 0.97 | 0.19 | agrees on antepartum JNU; labour has more decelerations |
+| DS, DP | 0 / 0 | 0 / 0 | agree (all medians 0) |
+| ASTV | 0.19 | 0.36 | agrees, but cohort-dependent (4.2) |
+| MSTV | 0.16 | 0.47 | agrees, but cohort-dependent (4.2) |
+| ALTV | 0.00 | 0.00 | agrees |
+| Mode / Median / Mean | 0.05 / 0.05 / 0.01 | 0.05 / 0.05 / 0.26 | agree |
+| Min / Max / Width | 0.21 / 0.36 / 0.34 | 0.34 / 0.64 / 0.02 | agree roughly |
+| Tendency | 0.00 | 0.00 | agrees |
+| Nmax | 0.75 | 0.25 | unreliable |
+| MLTV | 1.78 (18.4 vs 7.4 bpm) | 2.04 (20.1 bpm) | **not reproducible** |
+| Variance | 5.6 (130 vs 7 bpm²) | 2.6 (64 bpm²) | **not reproducible** |
+| Nzeros | UCI median 0, CTU 7 | 7 | **not reproducible** |
+| FM | none | none | **not derivable**: no movement channel |
 
 UCI's histogram block is internally inconsistent with a plain FHR histogram. In the first
 CTG.xls row, the histogram Mean is 137 while the Max is 126, and the median Variance of 7 bpm² is
@@ -154,6 +218,28 @@ impossible for a median Width of 67 bpm. SisPorto's undocumented histogram and L
 be recovered from the published text. **Consequence for Phase 2:** cross-dataset models use the
 FIGO features plus the reproducible UCI columns (LB, AC, UC, DL/DP/DS, ASTV, MSTV, ALTV, Mode, Mean,
 Median, Min, Max, Width). MLTV, Variance, Nmax, Nzeros and FM are UCI-only.
+
+### 4.4 Agreement with JNU-CTG's own features
+
+For each of our features, the most correlated of the 108 features the dataset authors ship
+(Spearman, all 20,769 recordings; `reports/v2/phase1/jnu_provided_feature_agreement.csv`):
+
+| Our feature | Their feature | abs(rho) |
+|---|---|---|
+| FIGO baseline | F_Med / F_BL | 0.978 / 0.975 |
+| UCI LB | F_Med / F_BL | 0.977 / 0.974 |
+| Histogram Min / Max | F_Min / F_Max | 0.933 / 0.929 |
+| Dawes-Redman STV (ms) | F_STV | 0.849 |
+| UCI ASTV | F_STV | 0.822 |
+| Dawes-Redman LTV (ms) | F_DBMM | 0.832 |
+| Number of decelerations | F_D_N | 0.713 |
+| Number of accelerations | F_A_N | 0.709 |
+
+Baseline, range and variability match an independent implementation closely (rho 0.83-0.98).
+Event counts agree only moderately (about 0.71). Accelerations and decelerations depend on detector
+choices (smoothing, the onset threshold, the baseline curve), and no two published detectors agree
+closely either. A sample-level check against expert annotations would settle which detector is
+closer to clinicians (decision 4).
 
 v1's `ml/ctg_features.py` (PR 4) classed "severe" decelerations by depth (>= 45 bpm). SisPorto
 classes them by duration (light < 120 s, prolonged 120-300 s, severe > 300 s), and
@@ -181,3 +267,9 @@ classes them by duration (light < 120 s, prolonged 120-300 s, severe > 300 s), a
 4. **Optional extra data for validation:** FHRMA (Boudet et al.) has expert baseline and event
    annotations that would allow a true sample-level validation of baseline and acceleration /
    deceleration detection. It is open on GitHub. Should it be added?
+5. **What JNU pre-training learns:** the JNU label tracks expert morphology reading, not outcome
+   (section 2.3). I recommend pre-training on JNU as a representation (FHR/UC encoder plus
+   label), fine-tuning on CTU-UHB for pH, and stating that the transfer helps or doesn't based on
+   measured CTU-UHB results. The alternative is self-supervised pre-training on JNU signals
+   without labels, which avoids inheriting the label's bias. Both can be compared in Phase 2.
+

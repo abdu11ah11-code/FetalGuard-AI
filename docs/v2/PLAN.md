@@ -1,7 +1,7 @@
 # FetalGuard AI v2: research-grade rebuild plan
 
 Owner: M Abdullah (UMT). Supervisor: Sir Tariq Mahmood.
-Status: Phase 1 in progress. This file is the single source of truth for scope, order and
+Status: Phase 1 complete (PR #5); Phase 2 waits for the Phase 1 decisions. This file is the single source of truth for scope, order and
 decisions; every phase PR updates the "Status" and "Decisions" sections.
 
 ## 1. Goals
@@ -75,7 +75,7 @@ Paper-style report, README, architecture diagrams, model card, dataset cards, vi
 ## 5. Status
 | Phase | State | PR |
 |---|---|---|
-| 1 Data engineering | in progress | (opened at end of phase) |
+| 1 Data engineering | done, awaiting review | #5 |
 | 2-6 | not started | |
 
 ## 6. Open decisions
