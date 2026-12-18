@@ -15,7 +15,8 @@ def holdout():
 
 
 def test_model_beats_majority_baseline():
-    m = json.load(open(METRICS_JSON))
+    with open(METRICS_JSON, encoding="utf-8") as fh:
+        m = json.load(fh)
     best = m["holdout"][m["best_model"]]
     assert best["macro_f1"] > m["baseline"]["macro_f1"] + 0.4
     assert best["pathological_recall"] >= 0.8
