@@ -1,0 +1,15 @@
+# Lint settings for the Python code (ml/, backend/, tests/).
+target-version = "py311"
+line-length = 120
+extend-exclude = ["notebooks", "frontend"]
+
+[lint]
+select = ["E", "F", "W", "I", "UP", "B"]
+ignore = [
+    "E402",  # ml/ scripts put their own folder on sys.path before importing siblings.
+    "E501",  # long SQL and dict literals read better on one line.
+    "B008",  # FastAPI dependencies (File(...), Query(...)) are declared as defaults.
+]
+
+[lint.isort]
+known-first-party = ["backend", "config", "ctg_features", "evaluate", "explain", "jnu_ctg", "predict", "preprocessing", "train"]
