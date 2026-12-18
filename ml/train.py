@@ -15,7 +15,7 @@ import json
 import sys
 import time
 import warnings
-from datetime import datetime, timezone
+from datetime import datetime, timezone, UTC
 from pathlib import Path
 
 import joblib
@@ -246,7 +246,7 @@ def main():
                  "mean": float(X[c].mean()), "p05": float(X[c].quantile(0.05)),
                  "p95": float(X[c].quantile(0.95))} for c in FEATURES}
     out = {
-        "created_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "created_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "best_model": best_name,
         "classes": CLASS_LIST,
         "features": FEATURES,
