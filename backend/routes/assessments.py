@@ -20,10 +20,10 @@ def _filters(predicted_class, priority, source, q, date_from, date_to, flagged, 
 
 
 @router.get("/assessments", response_model=AssessmentPage)
-def list_assessments(predicted_class: Optional[str] = None, priority: Optional[str] = None,
-                     source: Optional[str] = None, q: Optional[str] = None,
-                     date_from: Optional[str] = None, date_to: Optional[str] = None,
-                     flagged: Optional[bool] = None, batch_id: Optional[str] = None,
+def list_assessments(predicted_class: str | None = None, priority: str | None = None,
+                     source: str | None = None, q: str | None = None,
+                     date_from: str | None = None, date_to: str | None = None,
+                     flagged: bool | None = None, batch_id: str | None = None,
                      limit: int = Query(50, ge=1, le=500), offset: int = Query(0, ge=0)):
     where, args = _filters(predicted_class, priority, source, q, date_from, date_to, flagged, batch_id)
     with db.connect() as con:
@@ -34,10 +34,10 @@ def list_assessments(predicted_class: Optional[str] = None, priority: Optional[s
 
 
 @router.get("/assessments/export.csv")
-def export_csv(predicted_class: Optional[str] = None, priority: Optional[str] = None,
-               source: Optional[str] = None, q: Optional[str] = None,
-               date_from: Optional[str] = None, date_to: Optional[str] = None,
-               flagged: Optional[bool] = None, batch_id: Optional[str] = None):
+def export_csv(predicted_class: str | None = None, priority: str | None = None,
+               source: str | None = None, q: str | None = None,
+               date_from: str | None = None, date_to: str | None = None,
+               flagged: bool | None = None, batch_id: str | None = None):
     where, args = _filters(predicted_class, priority, source, q, date_from, date_to, flagged, batch_id)
     with db.connect() as con:
         rows = [db.row_to_dict(r) for r in
@@ -146,7 +146,7 @@ def report(assessment_id: int):
     return HTMLResponse(page)
 
 
-def holdout_rows(cls: Optional[str], limit: int):
+def holdout_rows(cls: str | None, limit: int):
     df = svc.holdout()
     if cls:
         df = df[df["label"] == cls]

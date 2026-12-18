@@ -35,9 +35,9 @@ class CTGFeatures(BaseModel):
 class PredictRequest(BaseModel):
     features: CTGFeatures
     source: Literal["manual", "sample"] = "manual"
-    record_id: Optional[str] = Field(None, max_length=40)
-    reference_label: Optional[ClassName] = None
-    notes: Optional[str] = Field(None, max_length=500)
+    record_id: str | None = Field(None, max_length=40)
+    reference_label: ClassName | None = None
+    notes: str | None = Field(None, max_length=500)
     save: bool = True
 
 
@@ -56,25 +56,25 @@ class Explanation(BaseModel):
 
 
 class Assessment(BaseModel):
-    id: Optional[int] = None
+    id: int | None = None
     record_id: str
     created_at: str
     source: str
-    batch_id: Optional[str] = None
+    batch_id: str | None = None
     features: dict[str, float]
     predicted_class: ClassName
     probabilities: dict[str, float]
     review_priority: Priority
     priority_reason: str
-    reference_label: Optional[ClassName] = None
-    agrees_with_reference: Optional[bool] = None
+    reference_label: ClassName | None = None
+    agrees_with_reference: bool | None = None
     model_name: str
-    notes: Optional[str] = None
+    notes: str | None = None
 
 
 class AssessmentDetail(Assessment):
-    explanation: Optional[Explanation] = None
-    model_comparison: Optional[dict[str, dict[str, float]]] = None
+    explanation: Explanation | None = None
+    model_comparison: dict[str, dict[str, float]] | None = None
 
 
 class AssessmentPage(BaseModel):
@@ -84,12 +84,12 @@ class AssessmentPage(BaseModel):
 
 class BatchRow(BaseModel):
     row: int
-    id: Optional[int]
+    id: int | None
     record_id: str
     predicted_class: ClassName
     probabilities: dict[str, float]
     review_priority: Priority
-    reference_label: Optional[ClassName] = None
+    reference_label: ClassName | None = None
 
 
 class BatchResult(BaseModel):
@@ -98,5 +98,5 @@ class BatchResult(BaseModel):
     count: int
     class_counts: dict[str, int]
     flagged: int
-    agreement: Optional[float] = None
+    agreement: float | None = None
     rows: list[BatchRow]

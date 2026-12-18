@@ -129,7 +129,7 @@ SAMPLE_COLS = ["record_id", "label", "LB", "ASTV", "ALTV", "AC", "DP"]
 
 
 @router.get("/samples")
-def samples(cls: Optional[str] = None, limit: int = Query(60, ge=1, le=500)):
+def samples(cls: str | None = None, limit: int = Query(60, ge=1, le=500)):
     df = svc.holdout()
     if cls:
         df = df[df["label"] == cls]
@@ -137,7 +137,7 @@ def samples(cls: Optional[str] = None, limit: int = Query(60, ge=1, le=500)):
 
 
 @router.get("/samples/random")
-def random_sample(cls: Optional[str] = None):
+def random_sample(cls: str | None = None):
     df = svc.holdout()
     if cls:
         df = df[df["label"] == cls]
