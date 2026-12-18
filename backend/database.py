@@ -3,7 +3,7 @@ import json
 import os
 import sqlite3
 from contextlib import contextmanager
-from datetime import datetime, timezone, UTC
+from datetime import UTC, datetime
 from pathlib import Path
 
 DB_PATH = Path(os.environ.get("FETALGUARD_DB", Path(__file__).resolve().parent / "fetalguard.db"))

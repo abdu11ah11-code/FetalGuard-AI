@@ -2,7 +2,6 @@
 import csv
 import html
 import io
-from typing import Optional
 
 import pandas as pd
 from fastapi import APIRouter, HTTPException, Query

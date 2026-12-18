@@ -1,5 +1,4 @@
 """Metadata, overview stats, CTG analytics, model metrics, SHAP summary and held-out samples."""
-from typing import Optional
 
 import numpy as np
 from fastapi import APIRouter, HTTPException, Query
