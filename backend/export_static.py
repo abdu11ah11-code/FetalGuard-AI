@@ -9,7 +9,6 @@ score new values, so manual entry of other values needs the local API.
 import json
 from pathlib import Path
 
-import pandas as pd
 from fastapi.testclient import TestClient
 
 from backend import services as svc
