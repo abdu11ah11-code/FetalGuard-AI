@@ -46,6 +46,7 @@ python ml\preprocessing.py      # download UCI data (falls back to the bundled c
 python ml\eda.py                # charts -> reports\
 python ml\train.py              # ~3 minutes: experiments, tuning, holdout, calibration, SHAP -> models\
 python -m pytest -q             # 39 tests
+ruff check .                    # lint (settings in ruff.toml; CI runs both)
 
 cd frontend; npm install; npm run build; cd ..
 python -m backend.seed_demo     # optional: 70 demo assessments so the dashboard isn't empty
