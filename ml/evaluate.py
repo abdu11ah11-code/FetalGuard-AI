@@ -1,4 +1,6 @@
 """Phase 6: metrics, calibration and error analysis helpers (used by train.py and the API)."""
+from itertools import pairwise
+
 import numpy as np
 from sklearn.metrics import (
     accuracy_score,
@@ -52,7 +54,7 @@ def reliability_bins(y_true, proba, n_bins=10):
     correct = (proba.argmax(axis=1) == np.asarray(y_true)).astype(float)
     edges = np.linspace(0, 1, n_bins + 1)
     bins = []
-    for lo, hi in zip(edges[:-1], edges[1:]):
+    for lo, hi in pairwise(edges):
         m = (conf > lo) & (conf <= hi)
         if m.sum():
             bins.append({"lo": float(lo), "hi": float(hi), "count": int(m.sum()),
