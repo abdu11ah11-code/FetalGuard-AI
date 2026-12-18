@@ -48,7 +48,7 @@ def _runs(mask):
     """(start, end) index pairs of consecutive True runs, end exclusive."""
     m = np.concatenate([[False], np.asarray(mask, bool), [False]])
     d = np.diff(m.astype(int))
-    return list(zip(np.flatnonzero(d == 1), np.flatnonzero(d == -1)))
+    return list(zip(np.flatnonzero(d == 1), np.flatnonzero(d == -1), strict=True))
 
 
 def _rolling_median(x, win):

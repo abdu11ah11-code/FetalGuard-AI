@@ -53,7 +53,7 @@ def predict_with_explanation(features: dict):
     comparison = {}
     for name, pipe in load_all_models().items():
         p = pipe.predict_proba(X)[0]
-        comparison[name] = {c: float(v) for c, v in zip(CLASS_LIST, p)}
+        comparison[name] = {c: float(v) for c, v in zip(CLASS_LIST, p, strict=True)}
     return result, explanation, comparison
 
 

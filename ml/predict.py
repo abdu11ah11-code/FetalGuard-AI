@@ -72,7 +72,7 @@ def predict_frame(X: pd.DataFrame, model=None):
     for p in proba:
         prio, reason = review_priority(p)
         out.append({"predicted_class": CLASS_LIST[int(np.argmax(p))],
-                    "probabilities": {c: float(v) for c, v in zip(CLASS_LIST, p)},
+                    "probabilities": {c: float(v) for c, v in zip(CLASS_LIST, p, strict=True)},
                     "review_priority": prio, "priority_reason": reason})
     return out
 
