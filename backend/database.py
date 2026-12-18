@@ -90,19 +90,26 @@ def build_filters(predicted_class=None, priority=None, source=None, q=None,
                   date_from=None, date_to=None, flagged=None, batch_id=None):
     where, args = [], []
     if predicted_class:
-        where.append("predicted_class = ?"); args.append(predicted_class)
+        where.append("predicted_class = ?")
+        args.append(predicted_class)
     if priority:
-        where.append("review_priority = ?"); args.append(priority)
+        where.append("review_priority = ?")
+        args.append(priority)
     if source:
-        where.append("source = ?"); args.append(source)
+        where.append("source = ?")
+        args.append(source)
     if batch_id:
-        where.append("batch_id = ?"); args.append(batch_id)
+        where.append("batch_id = ?")
+        args.append(batch_id)
     if flagged is True:
         where.append("predicted_class != 'Normal'")
     if q:
-        where.append("(record_id LIKE ? OR notes LIKE ?)"); args += [f"%{q}%", f"%{q}%"]
+        where.append("(record_id LIKE ? OR notes LIKE ?)")
+        args += [f"%{q}%", f"%{q}%"]
     if date_from:
-        where.append("created_at >= ?"); args.append(date_from)
+        where.append("created_at >= ?")
+        args.append(date_from)
     if date_to:
-        where.append("created_at <= ?"); args.append(date_to + "T23:59:59" if len(date_to) == 10 else date_to)
+        where.append("created_at <= ?")
+        args.append(date_to + "T23:59:59" if len(date_to) == 10 else date_to)
     return ("WHERE " + " AND ".join(where)) if where else "", args
