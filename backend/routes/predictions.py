@@ -54,8 +54,8 @@ async def predict_batch(file: UploadFile = File(...), save: bool = True):
         raise HTTPException(413, "File is larger than 5 MB.")
     try:
         frame = pd.read_csv(io.BytesIO(raw))
-    except Exception:
-        raise HTTPException(400, "Could not read the file as CSV.")
+    except Exception as exc:
+        raise HTTPException(400, "Could not read the file as CSV.") from exc
     if frame.empty:
         raise HTTPException(400, "The CSV has no rows.")
     if len(frame) > MAX_BATCH_ROWS:
@@ -63,7 +63,7 @@ async def predict_batch(file: UploadFile = File(...), save: bool = True):
     try:
         X = svc.validate_frame(frame)
     except ValueError as exc:
-        raise HTTPException(400, str(exc))
+        raise HTTPException(400, str(exc)) from exc
 
     lower = {c.lower(): c for c in frame.columns}
     id_col = lower.get("record_id") or lower.get("id")
