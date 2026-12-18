@@ -1,7 +1,14 @@
 """Phase 6: metrics, calibration and error analysis helpers (used by train.py and the API)."""
 import numpy as np
-from sklearn.metrics import (accuracy_score, balanced_accuracy_score, classification_report,
-                             confusion_matrix, f1_score, log_loss, roc_auc_score)
+from sklearn.metrics import (
+    accuracy_score,
+    balanced_accuracy_score,
+    classification_report,
+    confusion_matrix,
+    f1_score,
+    log_loss,
+    roc_auc_score,
+)
 
 from config import CLASS_LIST
 

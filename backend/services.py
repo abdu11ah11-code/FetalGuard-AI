@@ -9,11 +9,9 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "ml"))
 
-from config import (CLASS_LIST, CLASS_NAMES, FEATURE_INFO, FEATURES, HOLDOUT_CSV,  # noqa: E402
-                    METRICS_JSON, PROCESSED_CSV, TRAIN_CSV)
+from config import CLASS_LIST, CLASS_NAMES, FEATURE_INFO, FEATURES, HOLDOUT_CSV, METRICS_JSON, PROCESSED_CSV, TRAIN_CSV  # noqa: E402
 from explain import explain_one  # noqa: E402
-from predict import (load_all_models, load_model, predict_frame, review_priority,  # noqa: E402
-                     validate_frame)
+from predict import load_all_models, load_model, predict_frame, review_priority, validate_frame  # noqa: E402
 
 DISCLAIMER = ("Educational research prototype. Predictions show resemblance to expert-labelled "
               "CTG records, not clinical outcomes, and must not be used for diagnosis.")

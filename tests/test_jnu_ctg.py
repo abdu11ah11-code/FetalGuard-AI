@@ -3,9 +3,9 @@ import numpy as np
 import pandas as pd
 import pytest
 
+import jnu_ctg
 from config import FEATURES
 from ctg_features import extract_uci_features
-import jnu_ctg
 
 FS = 4
 N = 7200  # 30 minutes at 4 Hz

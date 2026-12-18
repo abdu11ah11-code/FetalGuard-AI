@@ -28,8 +28,7 @@ from sklearn.calibration import CalibratedClassifierCV
 from sklearn.dummy import DummyClassifier
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import make_scorer, recall_score
-from sklearn.model_selection import (RandomizedSearchCV, StratifiedKFold, cross_validate,
-                                     train_test_split)
+from sklearn.model_selection import RandomizedSearchCV, StratifiedKFold, cross_validate, train_test_split
 from sklearn.neural_network import MLPClassifier
 from sklearn.preprocessing import StandardScaler
 from sklearn.svm import SVC
@@ -37,8 +36,19 @@ from sklearn.utils.class_weight import compute_sample_weight
 from xgboost import XGBClassifier
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from config import (ALL_MODELS, BEST_MODEL, CLASS_LIST, FEATURES, HOLDOUT_CSV, METRICS_JSON,  # noqa: E402
-                    MODELS_DIR, PROCESSED_CSV, SEED, TARGET, TRAIN_CSV)
+from config import (  # noqa: E402
+    ALL_MODELS,
+    BEST_MODEL,
+    CLASS_LIST,
+    FEATURES,
+    HOLDOUT_CSV,
+    METRICS_JSON,
+    MODELS_DIR,
+    PROCESSED_CSV,
+    SEED,
+    TARGET,
+    TRAIN_CSV,
+)
 from evaluate import classification_metrics, error_analysis, reliability_bins  # noqa: E402
 
 MODEL_NAMES = ["SVM", "Random Forest", "XGBoost", "MLP"]
