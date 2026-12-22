@@ -31,7 +31,7 @@ MAX_GAP_S = 15.0                # interpolate gaps up to this long; longer gaps 
 def clean_fhr(fhr, fs=FS, max_gap_s=MAX_GAP_S):
     """Zeros and implausible values -> NaN, then linear interpolation of short gaps."""
     x = np.asarray(fhr, dtype=float).copy()
-    x[(x <= 0) | (x < FHR_MIN) | (x > FHR_MAX)] = np.nan
+    x[(x < FHR_MIN) | (x > FHR_MAX)] = np.nan  # zeros (dropouts) fall below FHR_MIN
     s = pd.Series(x)
     limit = int(max_gap_s * fs)
     return s.interpolate(limit=limit, limit_area="inside").to_numpy()
@@ -216,4 +216,4 @@ def extract_uci_features(fhr_raw, uc_raw, fs=FS):
 def signal_quality(fhr_raw):
     """Fraction of FHR samples that are missing (0) or implausible."""
     x = np.asarray(fhr_raw, float)
-    return float(np.mean((x <= 0) | (x < FHR_MIN) | (x > FHR_MAX)))
+    return float(np.mean((x < FHR_MIN) | (x > FHR_MAX)))
