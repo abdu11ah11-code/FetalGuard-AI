@@ -107,4 +107,4 @@ def global_importance(pipe, X, background=None, max_rows=400):
             pts.append({"feature": f, "shap": float(sv[i, j, k_path]),
                         "norm_value": float(np.clip((vals[i] - lo) / (hi - lo + 1e-12), 0, 1))})
     return {"space": "log-odds (margin)" if _is_margin(pipe) else "probability",
-            "n": int(len(Xs)), "features": rows, "pathological_points": pts}
+            "n": len(Xs), "features": rows, "pathological_points": pts}
