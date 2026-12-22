@@ -45,7 +45,7 @@ pip install -r requirements.txt
 python ml\preprocessing.py      # download UCI data (falls back to the bundled copy offline)
 python ml\eda.py                # charts -> reports\
 python ml\train.py              # ~3 minutes: experiments, tuning, holdout, calibration, SHAP -> models\
-python -m pytest -q             # 39 tests
+python -m pytest -q             # 53 tests
 ruff check .                    # lint (settings in ruff.toml; CI runs both)
 
 cd frontend; npm install; npm run build; cd ..
@@ -145,7 +145,7 @@ FetalGuard-AI/
   models/                   best_model.joblib, all_models.joblib, metrics.json
   backend/                  main.py, schemas.py, database.py, services.py, seed_demo.py, routes/
   frontend/                 React + TypeScript + Tailwind CSS + Recharts (Vite)
-  tests/                    preprocessing, prediction, JNU CTG features, calibration and filter tests
+  tests/                    preprocessing, prediction, JNU CTG features, signal cleaning, calibration and filter tests
   reports/                  EDA charts, project report, viva slides
 ```
 
