@@ -60,6 +60,18 @@ def test_validate_frame_reports_missing_columns(holdout):
         validate_frame(holdout[FEATURES].drop(columns=["LB"]))
 
 
+def test_validate_frame_names_bad_csv_rows(holdout):
+    frame = holdout[FEATURES].head(3).astype(object)
+    frame.loc[frame.index[1], "ASTV"] = "n/a"
+    with pytest.raises(ValueError, match="rows 3$"):  # header is line 1, so data row 2 is line 3
+        validate_frame(frame)
+
+
+def test_validate_frame_matches_names_ignoring_case_and_spaces(holdout):
+    frame = holdout[FEATURES].head(1).rename(columns={c: f" {c.lower()} " for c in FEATURES})
+    assert list(validate_frame(frame).columns) == FEATURES
+
+
 # --- API ---------------------------------------------------------------------------
 
 def _body(row, **kw):
