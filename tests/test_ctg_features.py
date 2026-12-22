@@ -2,7 +2,7 @@
 import numpy as np
 import pytest
 
-from ctg_features import FS, _runs
+from ctg_features import FS, _runs, clean_fhr, clean_uc
 
 
 @pytest.mark.parametrize(
@@ -21,3 +21,23 @@ def test_runs_finds_true_stretches_with_exclusive_end(mask, expected):
 
 def test_sampling_rate_is_four_hertz():
     assert FS == 4.0
+
+
+def test_clean_fhr_fills_short_gaps_only():
+    fhr = np.full(200, 140.0)
+    fhr[10:14] = 0          # 1 s dropout: interpolated
+    fhr[50:150] = 0         # 25 s dropout: longer than MAX_GAP_S, stays missing
+    out = clean_fhr(fhr)
+    assert not np.isnan(out[10:14]).any()
+    assert np.isnan(out[50:150]).sum() > 0
+
+
+def test_clean_fhr_marks_implausible_values_missing():
+    out = clean_fhr([300.0, 140.0, 140.0, 30.0])
+    assert np.isnan(out[0]) and np.isnan(out[-1])  # edges are never extrapolated
+    assert out[1] == 140.0
+
+
+def test_clean_uc_drops_negative_readings():
+    out = clean_uc([10.0, -1.0, 12.0])
+    assert out[1] == pytest.approx(11.0)  # interior gap is interpolated
