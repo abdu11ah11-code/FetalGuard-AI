@@ -21,15 +21,18 @@ REVIEW_NON_NORMAL_PROB = 0.35
 
 @lru_cache(maxsize=1)
 def load_model():
+    """The selected, calibrated pipeline from models/best_model.joblib (loaded once)."""
     return joblib.load(BEST_MODEL)
 
 
 @lru_cache(maxsize=1)
 def load_all_models():
+    """Every tuned candidate pipeline by name, for the model comparison view (loaded once)."""
     return joblib.load(ALL_MODELS)
 
 
 def review_priority(proba):
+    """Map class probabilities (Normal, Suspect, Pathological) to a review priority and reason."""
     p_norm, p_susp, p_path = proba
     pred = CLASS_LIST[int(np.argmax(proba))]
     if pred == "Pathological" or p_path >= URGENT_PATH_PROB:
@@ -53,6 +56,7 @@ def normalize_columns(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def validate_frame(df: pd.DataFrame) -> pd.DataFrame:
+    """Return the 21 model features as numbers, or raise ValueError naming the bad columns or CSV rows."""
     df = normalize_columns(df)
     missing = [f for f in FEATURES if f not in df.columns]
     if missing:
@@ -66,6 +70,7 @@ def validate_frame(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def predict_frame(X: pd.DataFrame, model=None):
+    """Predict every row: class, per-class probabilities and review priority."""
     model = model or load_model()
     proba = model.predict_proba(X[FEATURES])
     out = []
@@ -78,6 +83,7 @@ def predict_frame(X: pd.DataFrame, model=None):
 
 
 def predict_one(features: dict, model=None):
+    """Predict a single record given as a feature dict."""
     return predict_frame(pd.DataFrame([features])[FEATURES], model)[0]
 
 
