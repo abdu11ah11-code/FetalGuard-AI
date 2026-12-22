@@ -31,7 +31,7 @@ def load_all_models():
     return joblib.load(ALL_MODELS)
 
 
-def review_priority(proba):
+def review_priority(proba: np.ndarray) -> tuple[str, str]:
     """Map class probabilities (Normal, Suspect, Pathological) to a review priority and reason."""
     p_norm, p_susp, p_path = proba
     pred = CLASS_LIST[int(np.argmax(proba))]
@@ -69,7 +69,7 @@ def validate_frame(df: pd.DataFrame) -> pd.DataFrame:
     return X
 
 
-def predict_frame(X: pd.DataFrame, model=None):
+def predict_frame(X: pd.DataFrame, model=None) -> list[dict]:
     """Predict every row: class, per-class probabilities and review priority."""
     model = model or load_model()
     proba = model.predict_proba(X[FEATURES])
@@ -82,7 +82,7 @@ def predict_frame(X: pd.DataFrame, model=None):
     return out
 
 
-def predict_one(features: dict, model=None):
+def predict_one(features: dict, model=None) -> dict:
     """Predict a single record given as a feature dict."""
     return predict_frame(pd.DataFrame([features])[FEATURES], model)[0]
 
