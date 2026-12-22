@@ -88,7 +88,7 @@ def _is_margin(pipe):
 def global_importance(pipe, X, background=None, max_rows=400):
     """Mean |SHAP| per feature and class over a sample of records (holdout by default)."""
     Xs = X[FEATURES].sample(min(max_rows, len(X)), random_state=0) if len(X) > max_rows else X[FEATURES]
-    sv, _, kind = _values(pipe, Xs, background if background is not None else X)
+    sv, _, _kind = _values(pipe, Xs, background if background is not None else X)
     mean_abs = np.abs(sv).mean(axis=0)  # (features, classes)
     rows = []
     for j, f in enumerate(FEATURES):

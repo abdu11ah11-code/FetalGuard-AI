@@ -63,7 +63,7 @@ def main():
     plt.ylabel("Baseline Heart Rate (bpm)")
     save("heart_rate_distribution.png")
 
-    fig, axes = plt.subplots(7, 3, figsize=(15, 24))
+    _fig, axes = plt.subplots(7, 3, figsize=(15, 24))
     for ax, col in zip(axes.flat, FEATURES, strict=True):
         sns.kdeplot(data=df, x=col, hue="health_label", hue_order=CLASS_LIST, palette=PALETTE,
                     common_norm=False, fill=True, alpha=0.25, ax=ax, warn_singular=False)
