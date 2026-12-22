@@ -60,7 +60,7 @@ def overview():
             "reference_agreement": (ref[1] / ref[0]) if ref[0] else None,
         },
         "dataset": {
-            "total": int(len(ds)),
+            "total": len(ds),
             "raw_total": 2126,
             "by_class": {c: int((ds["label"] == c).sum()) for c in svc.CLASS_LIST},
         },
@@ -132,7 +132,7 @@ def samples(cls: str | None = None, limit: int = Query(60, ge=1, le=500)):
     df = svc.holdout()
     if cls:
         df = df[df["label"] == cls]
-    return {"total": int(len(df)), "items": df[SAMPLE_COLS].head(limit).to_dict(orient="records")}
+    return {"total": len(df), "items": df[SAMPLE_COLS].head(limit).to_dict(orient="records")}
 
 
 @router.get("/samples/random")

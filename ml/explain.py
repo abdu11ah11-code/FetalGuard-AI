@@ -88,7 +88,7 @@ def _is_margin(pipe):
 def global_importance(pipe, X, background=None, max_rows=400):
     """Mean |SHAP| per feature and class over a sample of records (holdout by default)."""
     Xs = X[FEATURES].sample(min(max_rows, len(X)), random_state=0) if len(X) > max_rows else X[FEATURES]
-    sv, _, kind = _values(pipe, Xs, background if background is not None else X)
+    sv, _, _kind = _values(pipe, Xs, background if background is not None else X)
     mean_abs = np.abs(sv).mean(axis=0)  # (features, classes)
     rows = []
     for j, f in enumerate(FEATURES):
@@ -107,4 +107,4 @@ def global_importance(pipe, X, background=None, max_rows=400):
             pts.append({"feature": f, "shap": float(sv[i, j, k_path]),
                         "norm_value": float(np.clip((vals[i] - lo) / (hi - lo + 1e-12), 0, 1))})
     return {"space": "log-odds (margin)" if _is_margin(pipe) else "probability",
-            "n": int(len(Xs)), "features": rows, "pathological_points": pts}
+            "n": len(Xs), "features": rows, "pathological_points": pts}
