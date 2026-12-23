@@ -49,3 +49,32 @@ def test_split_is_stratified_and_disjoint():
     p_tr = tr[TARGET].value_counts(normalize=True).sort_index()
     p_ho = ho[TARGET].value_counts(normalize=True).sort_index()
     assert (p_tr - p_ho).abs().max() < 0.01
+
+
+def test_validate_rejects_reordered_features_and_casts_labels():
+    df = load_from_bundled().head(5)
+    swapped = df[[FEATURES[1], FEATURES[0], *FEATURES[2:], TARGET]]
+    with pytest.raises(ValueError, match="expected order"):
+        validate_data(swapped)
+    floats = df.astype({TARGET: float})
+    assert validate_data(floats)[TARGET].dtype.kind == "i"
+
+
+def test_bundled_loader_names_missing_columns(tmp_path):
+    path = tmp_path / "partial.csv"
+    load_from_bundled().head(3).drop(columns=["LB"]).to_csv(path, index=False)
+    with pytest.raises(ValueError, match="missing columns: \\['LB'\\]"):
+        load_from_bundled(path)
+
+
+def test_load_dataset_falls_back_to_the_bundled_copy(monkeypatch):
+    import preprocessing
+
+    def offline():
+        raise ConnectionError("no network")
+
+    monkeypatch.setattr(preprocessing, "load_from_uci", offline)
+    df, source = preprocessing.load_dataset()
+    assert source == "Bundled Kaggle mirror of UCI CTG"
+    assert len(df) == 2126
+    assert preprocessing.load_dataset(offline=True)[1] == source
