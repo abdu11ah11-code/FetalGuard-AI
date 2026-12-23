@@ -33,6 +33,7 @@ CREATE INDEX IF NOT EXISTS ix_assess_class ON assessments (predicted_class);
 
 @contextmanager
 def connect():
+    """Open the history database; commit if the block succeeds, always close."""
     DB_PATH.parent.mkdir(parents=True, exist_ok=True)
     con = sqlite3.connect(DB_PATH)
     con.row_factory = sqlite3.Row
@@ -44,15 +45,18 @@ def connect():
 
 
 def init_db():
+    """Create the assessments table and indexes if they are missing."""
     with connect() as con:
         con.executescript(SCHEMA)
 
 
 def now_iso():
+    """Current UTC time as an ISO 8601 string, to the second."""
     return datetime.now(UTC).isoformat(timespec="seconds")
 
 
 def row_to_dict(r: sqlite3.Row) -> dict:
+    """Turn a stored row into the API shape: parsed features, a probabilities dict and agreement."""
     d = dict(r)
     d["features"] = json.loads(d["features"])
     d["probabilities"] = {"Normal": d.pop("p_normal"), "Suspect": d.pop("p_suspect"),
@@ -70,6 +74,7 @@ def record_id_for(row_id: int) -> str:
 
 def insert_assessment(con, *, record_id, source, features, result, model_name,
                       reference_label=None, batch_id=None, notes=None, created_at=None) -> int:
+    """Insert one assessment and return its row id. An empty `record_id` gets a generated one."""
     p = result["probabilities"]
     cur = con.execute(
         """INSERT INTO assessments (record_id, created_at, source, batch_id, features,
@@ -88,6 +93,7 @@ def insert_assessment(con, *, record_id, source, features, result, model_name,
 
 def build_filters(predicted_class=None, priority=None, source=None, q=None,
                   date_from=None, date_to=None, flagged=None, batch_id=None):
+    """Build a parameterised WHERE clause and its arguments from the history filters."""
     where, args = [], []
     if predicted_class:
         where.append("predicted_class = ?")
