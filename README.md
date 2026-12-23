@@ -45,7 +45,7 @@ pip install -r requirements.txt
 python ml\preprocessing.py      # download UCI data (falls back to the bundled copy offline)
 python ml\eda.py                # charts -> reports\
 python ml\train.py              # ~3 minutes: experiments, tuning, holdout, calibration, SHAP -> models\
-python -m pytest -q             # 53 tests
+python -m pytest -q             # 73 tests
 ruff check .                    # lint (settings in ruff.toml; CI runs both)
 
 cd frontend; npm install; npm run build; cd ..

@@ -19,12 +19,14 @@ DISCLAIMER = ("Educational research prototype. Predictions show resemblance to e
 
 @lru_cache(maxsize=1)
 def metrics() -> dict:
+    """Saved training metrics (best model, cross-validation and hold-out scores)."""
     with open(METRICS_JSON) as f:
         return json.load(f)
 
 
 @lru_cache(maxsize=1)
 def dataset() -> pd.DataFrame:
+    """The processed CTG table with a readable `label` column added."""
     df = pd.read_csv(PROCESSED_CSV)
     df["label"] = df["fetal_health"].map(CLASS_NAMES)
     return df
@@ -32,6 +34,7 @@ def dataset() -> pd.DataFrame:
 
 @lru_cache(maxsize=1)
 def holdout() -> pd.DataFrame:
+    """The held-out test records with a readable `label` column added."""
     df = pd.read_csv(HOLDOUT_CSV)
     df["label"] = df["fetal_health"].map(CLASS_NAMES)
     return df
@@ -39,14 +42,17 @@ def holdout() -> pd.DataFrame:
 
 @lru_cache(maxsize=1)
 def train_frame() -> pd.DataFrame:
+    """The training split, used as the SHAP background."""
     return pd.read_csv(TRAIN_CSV)
 
 
 def model_name() -> str:
+    """Name of the model chosen at training time."""
     return metrics()["best_model"]
 
 
 def predict_with_explanation(features: dict):
+    """Predict one record and return (result, SHAP explanation, per-model probabilities)."""
     X = pd.DataFrame([features])[FEATURES]
     result = predict_frame(X)[0]
     explanation = explain_one(load_model(), X, background=train_frame())

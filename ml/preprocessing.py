@@ -43,6 +43,7 @@ def load_from_bundled(path=BUNDLED_CSV):
 
 
 def load_dataset(offline=False):
+    """Return (data, source description), trying UCI first unless `offline`."""
     if not offline:
         try:
             df = load_from_uci()
@@ -56,6 +57,7 @@ def load_dataset(offline=False):
 
 
 def validate_data(df):
+    """Check for missing values, labels 1-3 and the 21 features in order; cast labels to int."""
     if df.isnull().any().any():
         raise ValueError("Missing values detected.")
     if not set(df[TARGET]).issubset({1, 2, 3}):
