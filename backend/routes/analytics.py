@@ -11,11 +11,13 @@ router = APIRouter(prefix="/api", tags=["analytics"])
 
 @router.get("/health")
 def health():
+    """Liveness check with the name of the serving model."""
     return {"status": "ok", "model": svc.model_name()}
 
 
 @router.get("/meta")
 def meta():
+    """Classes, disclaimer, training time and every CTG feature with its name, unit and range."""
     m = svc.metrics()
     stats = m["feature_stats"]
     return {
@@ -28,6 +30,7 @@ def meta():
 
 @router.get("/overview")
 def overview():
+    """Dashboard summary: saved assessment counts, dataset class balance, model scores and recent records."""
     ds = svc.dataset()
     with db.connect() as con:
         total = con.execute("SELECT COUNT(*) FROM assessments").fetchone()[0]
@@ -73,6 +76,7 @@ def overview():
 
 @router.get("/analytics/dataset")
 def dataset_analytics(bins: int = Query(24, ge=8, le=60)):
+    """Per-feature histograms and class statistics of the training dataset, plus a scatter sample."""
     ds = svc.dataset()
     out = {"features": {}, "class_counts": {c: int((ds["label"] == c).sum()) for c in svc.CLASS_LIST}}
     for f in svc.FEATURES:
@@ -110,6 +114,7 @@ def dataset_analytics(bins: int = Query(24, ge=8, le=60)):
 
 @router.get("/models")
 def models():
+    """Saved training metrics without the SHAP summary and feature statistics."""
     m = dict(svc.metrics())
     m.pop("shap_global", None)
     m.pop("feature_stats", None)
@@ -118,6 +123,7 @@ def models():
 
 @router.get("/explain/global")
 def explain_global():
+    """Global SHAP importance saved at training time; 404 if it is missing."""
     g = svc.metrics().get("shap_global")
     if not g:
         raise HTTPException(404, "Global SHAP summary missing. Re-run ml/train.py.")
@@ -129,6 +135,7 @@ SAMPLE_COLS = ["record_id", "label", "LB", "ASTV", "ALTV", "AC", "DP"]
 
 @router.get("/samples")
 def samples(cls: str | None = None, limit: int = Query(60, ge=1, le=500)):
+    """Held-out test records, optionally of one class, with a few key features each."""
     df = svc.holdout()
     if cls:
         df = df[df["label"] == cls]
@@ -137,6 +144,7 @@ def samples(cls: str | None = None, limit: int = Query(60, ge=1, le=500)):
 
 @router.get("/samples/random")
 def random_sample(cls: str | None = None):
+    """One random held-out record, optionally of one class; 404 if none match."""
     df = svc.holdout()
     if cls:
         df = df[df["label"] == cls]
@@ -148,6 +156,7 @@ def random_sample(cls: str | None = None):
 
 @router.get("/samples/{record_id}")
 def sample(record_id: str):
+    """One held-out record by ID with all its features and its reference label."""
     df = svc.holdout()
     hit = df[df["record_id"] == record_id]
     if hit.empty:
@@ -156,5 +165,6 @@ def sample(record_id: str):
 
 
 def _sample(r):
+    """API shape of a held-out row: ID, reference label and the model features."""
     return {"record_id": r["record_id"], "reference_label": r["label"],
             "features": {f: float(r[f]) for f in svc.FEATURES}}
