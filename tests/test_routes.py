@@ -28,3 +28,23 @@ def test_history_page_size_is_bounded(client):
     assert client.get("/api/assessments", params={"limit": 0}).status_code == 422
     assert client.get("/api/assessments", params={"limit": 501}).status_code == 422
     assert client.get("/api/assessments", params={"offset": -1}).status_code == 422
+
+
+def test_samples_filter_by_class_and_honour_the_limit(client):
+    page = client.get("/api/samples", params={"cls": "Pathological", "limit": 3}).json()
+    assert len(page["items"]) == 3 and page["total"] >= 3
+    assert {item["label"] for item in page["items"]} == {"Pathological"}
+    assert set(page["items"][0]) == {"record_id", "label", "LB", "ASTV", "ALTV", "AC", "DP"}
+
+
+def test_sample_by_id_round_trips_and_unknown_ids_are_404(client):
+    record_id = client.get("/api/samples", params={"limit": 1}).json()["items"][0]["record_id"]
+    sample = client.get(f"/api/samples/{record_id}").json()
+    assert sample["record_id"] == record_id
+    assert sample["reference_label"] in {"Normal", "Suspect", "Pathological"}
+    assert client.get("/api/samples/no-such-record").status_code == 404
+
+
+def test_random_sample_respects_the_class(client):
+    sample = client.get("/api/samples/random", params={"cls": "Suspect"}).json()
+    assert sample["reference_label"] == "Suspect"
