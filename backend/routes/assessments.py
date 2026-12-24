@@ -3,7 +3,6 @@ import csv
 import html
 import io
 
-import pandas as pd
 from fastapi import APIRouter, HTTPException, Query
 from fastapi.responses import HTMLResponse, StreamingResponse
 
@@ -143,13 +142,3 @@ def report(assessment_id: int):
 <div class="note"><b>Educational use only.</b> {e(svc.DISCLAIMER)}</div>
 </body></html>"""
     return HTMLResponse(page)
-
-
-def holdout_rows(cls: str | None, limit: int):
-    df = svc.holdout()
-    if cls:
-        df = df[df["label"] == cls]
-    return df.head(limit)
-
-
-__all__ = ["router", "holdout_rows", "pd"]
