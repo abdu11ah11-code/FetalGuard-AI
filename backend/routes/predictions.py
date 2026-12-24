@@ -20,6 +20,7 @@ LABEL_ALIASES = {"1": "Normal", "2": "Suspect", "3": "Pathological", "1.0": "Nor
 
 @router.post("/predict", response_model=AssessmentDetail)
 def predict(req: PredictRequest):
+    """Score one record, explain it and, unless ``save`` is false, store it in the history."""
     features = req.features.model_dump()
     result, explanation, comparison = svc.predict_with_explanation(features)
     record = {
@@ -42,6 +43,7 @@ def predict(req: PredictRequest):
 
 
 def _label(v):
+    """Map a reference label given as 1/2/3 or a class name to the class name, else None."""
     if v is None or (isinstance(v, float) and pd.isna(v)):
         return None
     return LABEL_ALIASES.get(str(v).strip().lower()) or LABEL_ALIASES.get(str(v).strip())
@@ -49,6 +51,7 @@ def _label(v):
 
 @router.post("/predict/batch", response_model=BatchResult)
 async def predict_batch(file: UploadFile = File(...), save: bool = True):
+    """Score every row of an uploaded CSV (at most 5 MB) and, unless ``save`` is false, store them as one batch."""
     raw = await file.read()
     if len(raw) > MAX_UPLOAD_BYTES:
         raise HTTPException(413, "File is larger than 5 MB.")
