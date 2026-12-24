@@ -20,6 +20,7 @@ LABEL_ALIASES = {"1": "Normal", "2": "Suspect", "3": "Pathological", "1.0": "Nor
 
 @router.post("/predict", response_model=AssessmentDetail)
 def predict(req: PredictRequest):
+    """Score one record, explain it and, unless ``save`` is false, store it in the history."""
     features = req.features.model_dump()
     result, explanation, comparison = svc.predict_with_explanation(features)
     record = {
@@ -42,6 +43,7 @@ def predict(req: PredictRequest):
 
 
 def _label(v):
+    """Map a reference label given as 1/2/3 or a class name to the class name, else None."""
     if v is None or (isinstance(v, float) and pd.isna(v)):
         return None
     return LABEL_ALIASES.get(str(v).strip().lower()) or LABEL_ALIASES.get(str(v).strip())
@@ -49,6 +51,7 @@ def _label(v):
 
 @router.post("/predict/batch", response_model=BatchResult)
 async def predict_batch(file: UploadFile = File(...), save: bool = True):
+    """Score every row of an uploaded CSV (at most 5 MB) and, unless ``save`` is false, store them as one batch."""
     raw = await file.read()
     if len(raw) > MAX_UPLOAD_BYTES:
         raise HTTPException(413, "File is larger than 5 MB.")
@@ -73,7 +76,10 @@ async def predict_batch(file: UploadFile = File(...), save: bool = True):
     rows, counts, agree, n_ref = [], {c: 0 for c in svc.CLASS_LIST}, 0, 0
     with db.connect() as con:
         for i, res in enumerate(results):
-            rid = str(frame.iloc[i][id_col]) if id_col else f"{batch_id}-{i + 1:04d}"
+            given = frame.iloc[i][id_col] if id_col else None
+            # A blank ID cell is read as NaN; give that row a generated ID, not "nan".
+            rid = str(given).strip() if given is not None and not pd.isna(given) else ""
+            rid = rid or f"{batch_id}-{i + 1:04d}"
             ref = _label(frame.iloc[i][ref_col]) if ref_col else None
             new_id = None
             if save:

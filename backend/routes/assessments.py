@@ -3,7 +3,6 @@ import csv
 import html
 import io
 
-import pandas as pd
 from fastapi import APIRouter, HTTPException, Query
 from fastapi.responses import HTMLResponse, StreamingResponse
 
@@ -15,6 +14,7 @@ router = APIRouter(prefix="/api", tags=["history"])
 
 
 def _filters(predicted_class, priority, source, q, date_from, date_to, flagged, batch_id):
+    """WHERE clause and arguments shared by the history list and its CSV export."""
     return db.build_filters(predicted_class, priority, source, q, date_from, date_to, flagged, batch_id)
 
 
@@ -24,6 +24,7 @@ def list_assessments(predicted_class: str | None = None, priority: str | None = 
                      date_from: str | None = None, date_to: str | None = None,
                      flagged: bool | None = None, batch_id: str | None = None,
                      limit: int = Query(50, ge=1, le=500), offset: int = Query(0, ge=0)):
+    """One page of saved assessments, newest first, with the total matching the filters."""
     where, args = _filters(predicted_class, priority, source, q, date_from, date_to, flagged, batch_id)
     with db.connect() as con:
         total = con.execute(f"SELECT COUNT(*) FROM assessments {where}", args).fetchone()[0]
@@ -37,6 +38,7 @@ def export_csv(predicted_class: str | None = None, priority: str | None = None,
                source: str | None = None, q: str | None = None,
                date_from: str | None = None, date_to: str | None = None,
                flagged: bool | None = None, batch_id: str | None = None):
+    """Every assessment matching the filters as a CSV download, oldest first."""
     where, args = _filters(predicted_class, priority, source, q, date_from, date_to, flagged, batch_id)
     with db.connect() as con:
         rows = [db.row_to_dict(r) for r in
@@ -59,6 +61,7 @@ def export_csv(predicted_class: str | None = None, priority: str | None = None,
 
 
 def _get(assessment_id: int) -> dict:
+    """Load one saved assessment or raise 404."""
     with db.connect() as con:
         row = con.execute("SELECT * FROM assessments WHERE id = ?", (assessment_id,)).fetchone()
     if not row:
@@ -68,6 +71,7 @@ def _get(assessment_id: int) -> dict:
 
 @router.get("/assessments/{assessment_id}", response_model=AssessmentDetail)
 def get_assessment(assessment_id: int):
+    """One saved assessment with a fresh SHAP explanation and all four models' probabilities."""
     rec = _get(assessment_id)
     _, explanation, comparison = svc.predict_with_explanation(rec["features"])
     return {**rec, "explanation": explanation, "model_comparison": comparison}
@@ -75,6 +79,7 @@ def get_assessment(assessment_id: int):
 
 @router.delete("/assessments/{assessment_id}", status_code=204)
 def delete_assessment(assessment_id: int):
+    """Delete one saved assessment; 404 if it does not exist."""
     _get(assessment_id)
     with db.connect() as con:
         con.execute("DELETE FROM assessments WHERE id = ?", (assessment_id,))
@@ -143,13 +148,3 @@ def report(assessment_id: int):
 <div class="note"><b>Educational use only.</b> {e(svc.DISCLAIMER)}</div>
 </body></html>"""
     return HTMLResponse(page)
-
-
-def holdout_rows(cls: str | None, limit: int):
-    df = svc.holdout()
-    if cls:
-        df = df[df["label"] == cls]
-    return df.head(limit)
-
-
-__all__ = ["router", "holdout_rows", "pd"]
