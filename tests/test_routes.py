@@ -48,3 +48,20 @@ def test_sample_by_id_round_trips_and_unknown_ids_are_404(client):
 def test_random_sample_respects_the_class(client):
     sample = client.get("/api/samples/random", params={"cls": "Suspect"}).json()
     assert sample["reference_label"] == "Suspect"
+
+
+def test_batch_rows_with_a_blank_record_id_get_a_generated_one(client):
+    import io
+
+    import pandas as pd
+
+    from config import HOLDOUT_CSV
+
+    frame = pd.read_csv(HOLDOUT_CSV).head(3)
+    frame.loc[1, "record_id"] = None
+    csv = frame.to_csv(index=False).encode()
+    d = client.post("/api/predict/batch", params={"save": "false"},
+                    files={"file": ("b.csv", io.BytesIO(csv), "text/csv")}).json()
+    ids = [row["record_id"] for row in d["rows"]]
+    assert ids[0] == frame.loc[0, "record_id"] and ids[2] == frame.loc[2, "record_id"]
+    assert ids[1] == f"{d['batch_id']}-0002"
