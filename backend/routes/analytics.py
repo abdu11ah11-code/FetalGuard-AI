@@ -140,6 +140,8 @@ def random_sample(cls: str | None = None):
     df = svc.holdout()
     if cls:
         df = df[df["label"] == cls]
+    if df.empty:
+        raise HTTPException(404, f"No held-out records of class {cls}.")
     r = df.sample(1).iloc[0]
     return _sample(r)
 
