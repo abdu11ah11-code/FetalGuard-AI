@@ -49,3 +49,12 @@ def test_agreement_with_reference(con, reference, agrees):
 def test_schema_rejects_unknown_sources(con):
     with pytest.raises(sqlite3.IntegrityError):
         db.insert_assessment(con, record_id="R", source="upload", features={}, result=RESULT, model_name="m")
+
+
+def test_end_date_keeps_the_last_second_of_the_day(con):
+    for stamp in ("2026-12-18T23:59:59+00:00", "2026-12-19T00:00:00+00:00"):
+        db.insert_assessment(con, record_id=None, source="manual", features={}, result=RESULT,
+                             model_name="m", created_at=stamp)
+    where, args = db.build_filters(date_to="2026-12-18")
+    kept = [r["created_at"] for r in con.execute(f"SELECT created_at FROM assessments {where}", args)]
+    assert kept == ["2026-12-18T23:59:59+00:00"]

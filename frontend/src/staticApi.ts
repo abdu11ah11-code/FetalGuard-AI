@@ -75,7 +75,7 @@ function filterRows(f: HistoryFilters & { flagged?: boolean | string }) {
     (!f.flagged || r.predicted_class !== 'Normal') &&
     (!f.q || r.record_id.toLowerCase().includes(f.q.toLowerCase()) || (r.notes ?? '').toLowerCase().includes(f.q.toLowerCase())) &&
     (!f.date_from || r.created_at >= f.date_from) &&
-    (!f.date_to || r.created_at <= f.date_to + 'T23:59:59'))
+    (!f.date_to || r.created_at <= f.date_to + 'T24:00:00'))
 }
 
 function detail(r: Assessment): AssessmentDetail {

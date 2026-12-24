@@ -117,5 +117,8 @@ def build_filters(predicted_class=None, priority=None, source=None, q=None,
         args.append(date_from)
     if date_to:
         where.append("created_at <= ?")
-        args.append(date_to + "T23:59:59" if len(date_to) == 10 else date_to)
+        # A bare date covers the whole day. Stored times carry "+00:00", so
+        # "...T23:59:59+00:00" sorts after "...T23:59:59"; "T24:00:00" (ISO 8601
+        # end of day) sorts after every time that day and before the next day.
+        args.append(date_to + "T24:00:00" if len(date_to) == 10 else date_to)
     return ("WHERE " + " AND ".join(where)) if where else "", args

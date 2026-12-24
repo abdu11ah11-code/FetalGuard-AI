@@ -20,7 +20,7 @@ def test_search_matches_record_id_or_notes():
 
 def test_bare_end_date_covers_the_whole_day():
     _, args = build_filters(date_to="2026-12-18")
-    assert args == ["2026-12-18T23:59:59"]
+    assert args == ["2026-12-18T24:00:00"]
 
 
 def test_end_timestamp_is_kept_as_given():
