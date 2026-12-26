@@ -65,3 +65,44 @@ def test_batch_rows_with_a_blank_record_id_get_a_generated_one(client):
     ids = [row["record_id"] for row in d["rows"]]
     assert ids[0] == frame.loc[0, "record_id"] and ids[2] == frame.loc[2, "record_id"]
     assert ids[1] == f"{d['batch_id']}-0002"
+
+
+def test_dataset_histogram_bins_are_bounded(client):
+    assert client.get("/api/analytics/dataset", params={"bins": 7}).status_code == 422
+    assert client.get("/api/analytics/dataset", params={"bins": 61}).status_code == 422
+
+
+def test_dataset_histograms_count_every_record_once(client):
+    d = client.get("/api/analytics/dataset", params={"bins": 10}).json()
+    counts = d["class_counts"]
+    assert set(counts) == {"Normal", "Suspect", "Pathological"}
+    for key, feature in d["features"].items():
+        hist = feature["histogram"]
+        for cls, n in counts.items():
+            assert sum(b[cls] for b in hist) == n, (key, cls)
+        if not feature["discrete"]:
+            assert len(hist) == 10, key
+        assert -1 <= feature["corr_with_label"] <= 1
+    assert 0 < len(d["scatter"]) <= 700
+
+
+def test_models_listing_leaves_out_the_shap_summary_and_feature_stats(client):
+    d = client.get("/api/models").json()
+    assert "shap_global" not in d and "feature_stats" not in d
+    assert d["best_model"] in d["holdout"]
+
+
+def test_meta_describes_every_feature(client):
+    d = client.get("/api/meta").json()
+    assert d["classes"] == ["Normal", "Suspect", "Pathological"]
+    assert len(d["features"]) == 21
+    assert {"key", "name", "unit", "group"} <= set(d["features"][0])
+
+
+def test_overview_counts_agree_with_the_history(client):
+    total = client.get("/api/assessments", params={"limit": 1}).json()["total"]
+    a = client.get("/api/overview").json()["assessments"]
+    assert a["total"] == total
+    assert sum(a["by_class"].values()) == total and sum(a["by_priority"].values()) == total
+    assert a["flagged"] == a["by_class"]["Suspect"] + a["by_class"]["Pathological"]
+    assert a["reference_agreement"] is None or 0 <= a["reference_agreement"] <= 1
