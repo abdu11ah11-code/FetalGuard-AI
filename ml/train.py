@@ -76,6 +76,7 @@ SEARCH_SPACE = {
 
 
 def make_classifier(name, strategy):
+    """One untuned candidate model; ``strategy="class_weight"`` balances the classes where it can."""
     cw = "balanced" if strategy == "class_weight" else None
     if name == "SVM":
         return SVC(kernel="rbf", C=10, gamma="scale", probability=True, class_weight=cw,
@@ -94,6 +95,7 @@ def make_classifier(name, strategy):
 
 
 def make_pipeline(name, strategy):
+    """Scaler, then SMOTE when ``strategy="smote"`` (it only acts while fitting), then the model."""
     steps = [("scaler", StandardScaler())]
     if strategy == "smote":
         steps.append(("smote", SMOTE(random_state=SEED)))
@@ -113,6 +115,7 @@ def fit_params(name, strategy, y):
 
 
 def summarize_cv(res):
+    """Mean and standard deviation of each cross-validation score in ``SCORING``."""
     return {k: {"mean": float(np.mean(res[f"test_{k}"])), "std": float(np.std(res[f"test_{k}"]))}
             for k in SCORING}
 

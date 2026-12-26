@@ -38,6 +38,7 @@ def clean_fhr(fhr, fs=FS, max_gap_s=MAX_GAP_S):
 
 
 def clean_uc(uc, fs=FS, max_gap_s=MAX_GAP_S):
+    """Uterine activity with negative readings removed and gaps up to ``max_gap_s`` filled in."""
     x = np.asarray(uc, dtype=float).copy()
     x[x < 0] = np.nan
     s = pd.Series(x)
@@ -52,6 +53,7 @@ def _runs(mask):
 
 
 def _rolling_median(x, win):
+    """Centred moving median that still answers near gaps and at the ends of the trace."""
     return pd.Series(x).rolling(win, center=True, min_periods=max(1, win // 4)).median().to_numpy()
 
 

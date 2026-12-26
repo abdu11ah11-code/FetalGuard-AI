@@ -23,6 +23,7 @@ def _split(pipe):
 
 
 def _explainer(pipe, background=None):
+    """``(kind, explainer)`` for a pipeline, built once: exact for trees, permutation otherwise."""
     key = id(pipe)
     hit = _cache.get(key)
     if hit is not None and hit[0] is pipe:
@@ -85,6 +86,7 @@ def explain_one(pipe, row: pd.DataFrame, background=None, top=None):
 
 
 def _is_margin(pipe):
+    """Whether the model's SHAP values are in log-odds (XGBoost) rather than probability."""
     return type(pipe.named_steps["clf"]).__name__ == "XGBClassifier"
 
 

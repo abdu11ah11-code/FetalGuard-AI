@@ -48,6 +48,7 @@ LABEL_NAMES = {0: "Normal", 1: "Abnormal"}
 
 # --------------------------------------------------------------------------- download
 def _md5(path, chunk=1 << 20):
+    """MD5 of a file, read in chunks so large archives fit in memory."""
     h = hashlib.md5()
     with open(path, "rb") as f:
         for block in iter(lambda: f.read(chunk), b""):
@@ -132,6 +133,7 @@ def download(dest_dir=EXTERNAL_DIR, url=ZIP_URL, force=False):
 
 # --------------------------------------------------------------------------- loading
 def _require(data_dir):
+    """The dataset folder, or FileNotFoundError saying how to download it."""
     data_dir = Path(data_dir)
     if not (data_dir / "metadata.csv").exists():
         raise FileNotFoundError(
@@ -149,6 +151,7 @@ def load_metadata(data_dir=DATA_DIR, one_per_patient=False):
 
 
 def waveform_path(record_id, data_dir=DATA_DIR):
+    """Path of one recording's raw 7,200-sample waveform CSV."""
     return Path(data_dir) / "waveforms" / "csv_raw_7200" / f"{record_id}.csv"
 
 
@@ -183,6 +186,7 @@ def provided_feature_columns(meta):
 
 # --------------------------------------------------------------------------- feature table
 def _features_for(rid, data_dir):
+    """UCI-style features of one recording, with its ID and the share of missing or implausible FHR."""
     fhr, uc = load_waveform(rid, data_dir, zeros_to_nan=False)
     feats = extract_uci_features(fhr, uc)
     feats["record_id"] = rid
