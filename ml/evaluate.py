@@ -18,6 +18,11 @@ LABELS = [0, 1, 2]  # encoded classes: 0 Normal, 1 Suspect, 2 Pathological
 
 
 def classification_metrics(y_true, y_pred, proba=None):
+    """Accuracy, F1, precision/recall overall and per class, and the confusion matrix.
+
+    With ``proba`` it also adds ROC AUC (one-vs-rest), log loss, Brier score and ECE.
+    A class absent from ``y_true`` scores 0 instead of raising.
+    """
     rep = classification_report(y_true, y_pred, labels=LABELS, target_names=CLASS_LIST,
                                 output_dict=True, zero_division=0)
     out = {
@@ -44,6 +49,7 @@ def classification_metrics(y_true, y_pred, proba=None):
 
 
 def multiclass_brier(y_true, proba):
+    """Mean squared distance between the probabilities and the one-hot truth (0 best, 2 worst)."""
     onehot = np.eye(proba.shape[1])[np.asarray(y_true)]
     return float(np.mean(np.sum((proba - onehot) ** 2, axis=1)))
 
@@ -63,6 +69,7 @@ def reliability_bins(y_true, proba, n_bins=10):
 
 
 def expected_calibration_error(y_true, proba, n_bins=10):
+    """Gap between confidence and accuracy, averaged over the reliability bins by size."""
     n = len(proba)
     return float(sum(b["count"] / n * abs(b["accuracy"] - b["confidence"])
                      for b in reliability_bins(y_true, proba, n_bins)))
