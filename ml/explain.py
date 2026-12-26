@@ -10,6 +10,8 @@ import shap
 
 from config import CLASS_LIST, FEATURES
 
+# id(pipe) -> (pipe, explainer). Keeping the pipeline alive keeps its id from being reused,
+# and the identity check means an explainer is only ever used with the model it was built for.
 _cache = {}
 
 
@@ -22,8 +24,9 @@ def _split(pipe):
 
 def _explainer(pipe, background=None):
     key = id(pipe)
-    if key in _cache:
-        return _cache[key]
+    hit = _cache.get(key)
+    if hit is not None and hit[0] is pipe:
+        return hit[1]
     scaler, clf = _split(pipe)
     name = type(clf).__name__
     if name in ("XGBClassifier", "RandomForestClassifier"):
@@ -33,7 +36,7 @@ def _explainer(pipe, background=None):
             raise ValueError("A background sample is needed for non-tree models.")
         bg = scaler.transform(background[FEATURES].sample(min(100, len(background)), random_state=0))
         exp = ("perm", shap.PermutationExplainer(clf.predict_proba, bg))
-    _cache[key] = exp
+    _cache[key] = (pipe, exp)
     return exp
 
 
