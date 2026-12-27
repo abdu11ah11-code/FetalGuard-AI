@@ -67,6 +67,14 @@ def test_validate_frame_names_bad_csv_rows(holdout):
         validate_frame(frame)
 
 
+@pytest.mark.parametrize("value", ["inf", "-inf", float("inf")])
+def test_validate_frame_refuses_infinite_values(holdout, value):
+    frame = holdout[FEATURES].head(3).astype(object)
+    frame.loc[frame.index[2], "LB"] = value
+    with pytest.raises(ValueError, match="infinite values in CSV rows 4$"):
+        validate_frame(frame)
+
+
 def test_validate_frame_matches_names_ignoring_case_and_spaces(holdout):
     frame = holdout[FEATURES].head(1).rename(columns={c: f" {c.lower()} " for c in FEATURES})
     assert list(validate_frame(frame).columns) == FEATURES
@@ -119,6 +127,14 @@ def test_api_batch_csv(client, holdout):
     assert hist["total"] == 12
     exp = client.get("/api/assessments/export.csv", params={"batch_id": d["batch_id"]})
     assert exp.status_code == 200 and exp.text.count("\n") == 13
+
+
+def test_api_batch_rejects_infinite_values(client, holdout):
+    frame = holdout[FEATURES].head(2).astype(object)
+    frame.iloc[1, 0] = "inf"
+    body = io.BytesIO(frame.to_csv(index=False).encode())
+    r = client.post("/api/predict/batch", files={"file": ("b.csv", body, "text/csv")})
+    assert r.status_code == 400 and "rows 3" in r.json()["detail"]
 
 
 def test_api_batch_rejects_bad_csv(client):
