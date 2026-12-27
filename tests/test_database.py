@@ -58,3 +58,18 @@ def test_end_date_keeps_the_last_second_of_the_day(con):
     where, args = db.build_filters(date_to="2026-12-18")
     kept = [r["created_at"] for r in con.execute(f"SELECT created_at FROM assessments {where}", args)]
     assert kept == ["2026-12-18T23:59:59+00:00"]
+
+
+def test_search_treats_percent_and_underscore_as_plain_text(con):
+    for rid, notes in (("A_1", "dose 50% lower"), ("AB1", "dose 50 lower"), ("C\\1", None)):
+        db.insert_assessment(con, record_id=rid, source="manual", features={}, result=RESULT,
+                             model_name="m", notes=notes)
+
+    def found(q):
+        where, args = db.build_filters(q=q)
+        return [r["record_id"] for r in con.execute(f"SELECT record_id FROM assessments {where}", args)]
+
+    assert found("A_1") == ["A_1"]
+    assert found("50%") == ["A_1"]
+    assert found("C\\1") == ["C\\1"]
+    assert found("1") == ["A_1", "AB1", "C\\1"]

@@ -56,16 +56,16 @@ def normalize_columns(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def validate_frame(df: pd.DataFrame) -> pd.DataFrame:
-    """Return the 21 model features as numbers, or raise ValueError naming the bad columns or CSV rows."""
+    """Return the 21 model features as finite numbers, or raise ValueError naming the bad columns or CSV rows."""
     df = normalize_columns(df)
     missing = [f for f in FEATURES if f not in df.columns]
     if missing:
         raise ValueError(f"Missing required columns: {', '.join(missing)}")
     X = df[FEATURES].apply(pd.to_numeric, errors="coerce")
-    bad = X.isnull().any(axis=1)
+    bad = ~np.isfinite(X.to_numpy(dtype=float)).all(axis=1)  # NaN from bad text, or +/-inf
     if bad.any():
         rows = ", ".join(str(i + 2) for i in np.where(bad)[0][:10])  # +2: header + 1-based
-        raise ValueError(f"Non-numeric or empty values in CSV rows {rows}")
+        raise ValueError(f"Non-numeric, empty or infinite values in CSV rows {rows}")
     return X
 
 

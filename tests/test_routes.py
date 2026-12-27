@@ -106,3 +106,41 @@ def test_overview_counts_agree_with_the_history(client):
     assert sum(a["by_class"].values()) == total and sum(a["by_priority"].values()) == total
     assert a["flagged"] == a["by_class"]["Suspect"] + a["by_class"]["Pathological"]
     assert a["reference_agreement"] is None or 0 <= a["reference_agreement"] <= 1
+
+
+def _saved(client, **kw):
+    import pandas as pd
+
+    from config import FEATURES, HOLDOUT_CSV
+
+    row = pd.read_csv(HOLDOUT_CSV).iloc[0]
+    body = {"features": {f: float(row[f]) for f in FEATURES}, **kw}
+    r = client.post("/api/predict", json=body)
+    assert r.status_code == 200, r.text
+    return r.json()
+
+
+def test_report_escapes_the_record_id_and_names_the_model(client):
+    d = _saved(client, record_id="<script>x</script>", reference_label="Normal")
+    page = client.get(f"/api/reports/{d['id']}").text
+    assert "<script>x</script>" not in page and "&lt;script&gt;x&lt;/script&gt;" in page
+    assert f"{d['model_name']} (selected)" in page and "Educational use only." in page
+    assert "Expert reference label: <b>Normal</b>" in page
+
+
+def test_a_deleted_assessment_is_gone_from_the_history(client):
+    d = _saved(client, record_id="to-delete", notes="remove me")
+    assert client.get("/api/assessments", params={"q": "to-delete"}).json()["total"] == 1
+    assert client.delete(f"/api/assessments/{d['id']}").status_code == 204
+    assert client.get(f"/api/assessments/{d['id']}").status_code == 404
+    assert client.get("/api/assessments", params={"q": "to-delete"}).json()["total"] == 0
+
+
+def test_csv_export_rows_carry_the_probabilities_and_features(client):
+    d = _saved(client, record_id="export-me")
+    r = client.get("/api/assessments/export.csv", params={"q": "export-me"})
+    header, row = (line.split(",") for line in r.text.strip().splitlines())
+    values = dict(zip(header, row, strict=True))
+    assert values["record_id"] == "export-me" and values["predicted_class"] == d["predicted_class"]
+    assert float(values["p_normal"]) == round(d["probabilities"]["Normal"], 4)
+    assert float(values["LB"]) == d["features"]["LB"] and values["agrees_with_reference"] == ""
