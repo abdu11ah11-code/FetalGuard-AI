@@ -110,8 +110,10 @@ def build_filters(predicted_class=None, priority=None, source=None, q=None,
     if flagged is True:
         where.append("predicted_class != 'Normal'")
     if q:
-        where.append("(record_id LIKE ? OR notes LIKE ?)")
-        args += [f"%{q}%", f"%{q}%"]
+        # Escape LIKE's wildcards so a search for "A_1" or "50%" matches that text only.
+        text = q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        where.append("(record_id LIKE ? ESCAPE '\\' OR notes LIKE ? ESCAPE '\\')")
+        args += [f"%{text}%", f"%{text}%"]
     if date_from:
         where.append("created_at >= ?")
         args.append(date_from)

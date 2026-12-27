@@ -14,7 +14,7 @@ def test_filters_are_joined_with_and_in_order():
 
 def test_search_matches_record_id_or_notes():
     where, args = build_filters(q="abc")
-    assert "record_id LIKE ? OR notes LIKE ?" in where
+    assert "record_id LIKE ? ESCAPE '\\' OR notes LIKE ? ESCAPE '\\'" in where
     assert args == ["%abc%", "%abc%"]
 
 
