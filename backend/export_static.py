@@ -19,6 +19,7 @@ OUT = ROOT / "frontend" / "demo" / "demo-data.json"
 
 
 def main():
+    """Fetch every dashboard response from the in-process API and write demo-data.json."""
     with TestClient(app) as c:
         get = lambda p: c.get(p).json()  # noqa: E731
         data = {

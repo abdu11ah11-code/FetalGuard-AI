@@ -16,6 +16,7 @@ PALETTE = {"Normal": "#0aac23", "Suspect": "#f2a600", "Pathological": "#dc3c3d"}
 
 
 def main():
+    """Write the five EDA charts to reports/ and print summary statistics."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--show", action="store_true")
     args = ap.parse_args()
