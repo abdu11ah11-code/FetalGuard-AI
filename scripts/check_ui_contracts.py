@@ -17,17 +17,20 @@ CLASSES = ["Normal", "Suspect", "Pathological"]
 
 
 def check(condition, message):
+    """Raise ValueError with ``message`` when ``condition`` is false."""
     if not condition:
         raise ValueError(message)
 
 
 def metadata(meta):
+    """Check class and feature order in ``/api/meta`` output; return ``(key, unit)`` pairs."""
     check(meta["classes"] == CLASSES, "class order")
     check([f["key"] for f in meta["features"]] == KEYS, "feature order")
     return [(f["key"], f["unit"]) for f in meta["features"]]
 
 
 def preview():
+    """Check the static preview's samples, predictions, SHAP rows and batch files; return its data."""
     data = json.loads((FRONTEND / "demo/demo-data.json").read_text(encoding="utf8"))
     metadata(data["meta"])
     predictions = data["predictions"]
@@ -66,6 +69,7 @@ def preview():
 
 
 def live(base, data):
+    """Compare a running API at ``base`` with the preview data, using GET requests only."""
     def get(path):
         with urlopen(base.rstrip("/") + "/api/" + path, timeout=15) as response:
             body = response.read().decode("utf-8-sig")
