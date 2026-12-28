@@ -93,7 +93,11 @@ def insert_assessment(con, *, record_id, source, features, result, model_name,
 
 def build_filters(predicted_class=None, priority=None, source=None, q=None,
                   date_from=None, date_to=None, flagged=None, batch_id=None):
-    """Build a parameterised WHERE clause and its arguments from the history filters."""
+    """Build a parameterised WHERE clause and its arguments from the history filters.
+
+    ``flagged`` is a switch, as in the static preview: True keeps only Suspect and
+    Pathological predictions; False or None leave the class unfiltered.
+    """
     where, args = [], []
     if predicted_class:
         where.append("predicted_class = ?")
