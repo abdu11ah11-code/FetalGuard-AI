@@ -32,3 +32,7 @@ def test_flagged_adds_condition_without_parameters():
     where, args = build_filters(flagged=True)
     assert where == "WHERE predicted_class != 'Normal'"
     assert args == []
+
+
+def test_flagged_false_does_not_filter():
+    assert build_filters(flagged=False) == ("", [])
