@@ -64,8 +64,10 @@ def validate_frame(df: pd.DataFrame) -> pd.DataFrame:
     X = df[FEATURES].apply(pd.to_numeric, errors="coerce")
     bad = ~np.isfinite(X.to_numpy(dtype=float)).all(axis=1)  # NaN from bad text, or +/-inf
     if bad.any():
-        rows = ", ".join(str(i + 2) for i in np.where(bad)[0][:10])  # +2: header + 1-based
-        raise ValueError(f"Non-numeric, empty or infinite values in CSV rows {rows}")
+        where = np.where(bad)[0]
+        rows = ", ".join(str(i + 2) for i in where[:10])  # +2: header + 1-based
+        more = f" and {len(where) - 10} more" if len(where) > 10 else ""
+        raise ValueError(f"Non-numeric, empty or infinite values in CSV rows {rows}{more}")
     return X
 
 

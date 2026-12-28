@@ -146,3 +146,10 @@ def test_api_read_endpoints(client):
     for path in ["/api/health", "/api/meta", "/api/overview", "/api/analytics/dataset", "/api/models",
                  "/api/explain/global", "/api/samples", "/api/samples/random?cls=Suspect"]:
         assert client.get(path).status_code == 200, path
+
+
+def test_validate_frame_says_how_many_bad_rows_were_not_listed(holdout):
+    frame = holdout[FEATURES].head(13).astype(object)
+    frame["DP"] = "?"
+    with pytest.raises(ValueError, match=r"rows 2, 3, .*, 11 and 3 more$"):
+        validate_frame(frame)
