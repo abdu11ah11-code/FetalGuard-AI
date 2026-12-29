@@ -18,8 +18,9 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--reset", action="store_true")
+    """Add 30 held-out samples (18 normal, 7 suspect, 5 pathological) and the sample CSV batch."""
+    ap = argparse.ArgumentParser(description="Fill the history with demo assessments.")
+    ap.add_argument("--reset", action="store_true", help="delete the existing history first")
     args = ap.parse_args()
     db.init_db()
     if args.reset:
