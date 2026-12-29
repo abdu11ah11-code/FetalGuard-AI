@@ -161,3 +161,14 @@ def test_csv_export_rows_carry_the_probabilities_and_features(client):
     assert values["record_id"] == "export-me" and values["predicted_class"] == d["predicted_class"]
     assert float(values["p_normal"]) == round(d["probabilities"]["Normal"], 4)
     assert float(values["LB"]) == d["features"]["LB"] and values["agrees_with_reference"] == ""
+
+
+
+def test_reference_labels_are_read_from_codes_or_names():
+    from backend.routes.predictions import _label
+
+    for given, expected in [(1, "Normal"), ("2", "Suspect"), (3.0, "Pathological"), ("2.0", "Suspect"),
+                            (" normal ", "Normal"), ("PATHOLOGICAL", "Pathological"), ("Suspect", "Suspect")]:
+        assert _label(given) == expected, given
+    for blank in (None, float("nan"), "", "4", "unknown", 0):
+        assert _label(blank) is None, blank
