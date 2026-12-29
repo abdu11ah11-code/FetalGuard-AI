@@ -67,6 +67,23 @@ def test_batch_rows_with_a_blank_record_id_get_a_generated_one(client):
     assert ids[1] == f"{d['batch_id']}-0002"
 
 
+
+def test_batch_record_ids_are_kept_as_written(client):
+    import io
+
+    import pandas as pd
+
+    from config import HOLDOUT_CSV
+
+    frame = pd.read_csv(HOLDOUT_CSV).head(4)
+    frame["record_id"] = ["101", "", "007", "103"]
+    csv = frame.to_csv(index=False).encode()
+    d = client.post("/api/predict/batch", params={"save": "false"},
+                    files={"file": ("b.csv", io.BytesIO(csv), "text/csv")}).json()
+    # Numbers stay as typed: no "101.0" because of the blank cell, no lost leading zeros.
+    assert [row["record_id"] for row in d["rows"]] == ["101", f"{d['batch_id']}-0002", "007", "103"]
+
+
 def test_dataset_histogram_bins_are_bounded(client):
     assert client.get("/api/analytics/dataset", params={"bins": 7}).status_code == 422
     assert client.get("/api/analytics/dataset", params={"bins": 61}).status_code == 422

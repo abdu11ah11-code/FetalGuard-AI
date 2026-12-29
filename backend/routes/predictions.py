@@ -71,12 +71,15 @@ async def predict_batch(file: UploadFile = File(...), save: bool = True):
     lower = {c.lower(): c for c in frame.columns}
     id_col = lower.get("record_id") or lower.get("id")
     ref_col = lower.get("fetal_health") or lower.get("nsp") or lower.get("reference_label")
+    # Read the IDs again as text: as numbers, "007" would lose its zeros and one blank
+    # cell would turn every other ID into a float ("101.0").
+    ids = pd.read_csv(io.BytesIO(raw), usecols=[id_col], dtype=str)[id_col] if id_col else None
     results = svc.predict_frame(X)
     batch_id = "B-" + uuid.uuid4().hex[:8].upper()
     rows, counts, agree, n_ref = [], {c: 0 for c in svc.CLASS_LIST}, 0, 0
     with db.connect() as con:
         for i, res in enumerate(results):
-            given = frame.iloc[i][id_col] if id_col else None
+            given = ids.iloc[i] if ids is not None else None
             # A blank ID cell is read as NaN; give that row a generated ID, not "nan".
             rid = str(given).strip() if given is not None and not pd.isna(given) else ""
             rid = rid or f"{batch_id}-{i + 1:04d}"
