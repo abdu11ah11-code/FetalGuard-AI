@@ -33,7 +33,7 @@ with lower precision (87.5%, macro-F1 0.908). The balancing strategy was chosen 
 
 ## Quick start
 
-Requirements: Python 3.11+, Node.js 20+ (LTS), Git.
+Requirements: Python 3.11+, Git, and Node.js with npm. For `frontend/`, Vite requires Node.js `^20.19.0 || >=22.12.0`. Check your version with `node --version` before installing the frontend dependencies.
 
 **Windows PowerShell** (as in the guide):
 ```powershell
