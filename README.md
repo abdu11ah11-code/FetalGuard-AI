@@ -40,7 +40,8 @@ Requirements: Python 3.11+, Node.js 20+ (LTS), Git.
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
+python -m pip install "ruff>=0.6"  # required for the lint check below, as in CI
 
 python ml\preprocessing.py      # download UCI data (falls back to the bundled copy offline)
 python ml\eda.py                # charts -> reports\
