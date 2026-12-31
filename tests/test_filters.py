@@ -14,8 +14,14 @@ def test_filters_are_joined_with_and_in_order():
 
 def test_search_matches_record_id_or_notes():
     where, args = build_filters(q="abc")
-    assert "record_id LIKE ? ESCAPE '\\' OR notes LIKE ? ESCAPE '\\'" in where
+    search = "(record_id LIKE ? ESCAPE '\\' OR notes LIKE ? ESCAPE '\\')"
+    assert where == f"WHERE {search}"
     assert args == ["%abc%", "%abc%"]
+
+    # A matching note must not bypass the batch filter, or an ID the date filter.
+    where, args = build_filters(batch_id="B1", q="abc", date_from="2026-12-01")
+    assert where == f"WHERE batch_id = ? AND {search} AND created_at >= ?"
+    assert args == ["B1", "%abc%", "%abc%", "2026-12-01"]
 
 
 def test_bare_end_date_covers_the_whole_day():
