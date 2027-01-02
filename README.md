@@ -54,7 +54,18 @@ python -m backend.seed_demo     # optional: 70 demo assessments so the dashboard
 uvicorn backend.main:app --port 8000
 ```
 Open http://127.0.0.1:8000 (dashboard) or http://127.0.0.1:8000/docs (API docs).
-After the first setup, `.\run_demo.ps1` (or `./run_demo.sh`) starts everything in one step.
+After the first setup, run `.\run_demo.ps1` in PowerShell.
+
+**macOS and Linux** — From the repository root, set up the environment that [the Bash launcher](run_demo.sh) expects.
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+bash run_demo.sh
+```
+
+For subsequent runs, use `bash run_demo.sh` from the same directory. It trains only if `models/best_model.joblib` is missing, builds the dashboard if `frontend/dist` is missing and seeds demo data if `backend/fetalguard.db` is missing. After changing frontend code, rebuild with `(cd frontend && npm run build)` to refresh an existing build.
 
 **Frontend development** with hot reload: run the API as above, then `cd frontend; npm run dev`
 and open http://localhost:5173 (requests to `/api` are proxied to port 8000).
