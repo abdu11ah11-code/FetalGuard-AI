@@ -46,7 +46,7 @@ python -m pip install "ruff>=0.6"  # required for the lint check below, as in CI
 python ml\preprocessing.py      # download UCI data (falls back to the bundled copy offline)
 python ml\eda.py                # charts -> reports\
 python ml\train.py              # ~3 minutes: experiments, tuning, holdout, calibration, SHAP -> models\
-python -m pytest -q             # 115 tests
+python -m pytest -q             # full Python suite
 ruff check .                    # lint (settings in ruff.toml; CI runs both)
 
 cd frontend; npm install; npm run build; cd ..
@@ -66,6 +66,8 @@ bash run_demo.sh
 ```
 
 For subsequent runs, use `bash run_demo.sh` from the same directory. It trains only if `models/best_model.joblib` is missing, builds the dashboard if `frontend/dist` is missing and seeds demo data if `backend/fetalguard.db` is missing. After changing frontend code, rebuild with `(cd frontend && npm run build)` to refresh an existing build.
+
+For a focused dashboard check from the repository root after installing dependencies, run `npm run lint --prefix frontend` for Oxlint and `python -m pytest -q tests/test_ui_contracts.py` for the UI contract tests.
 
 **Frontend development** with hot reload: run the API as above, then `cd frontend; npm run dev`
 and open http://localhost:5173 (requests to `/api` are proxied to port 8000).
