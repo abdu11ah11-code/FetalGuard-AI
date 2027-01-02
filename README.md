@@ -53,7 +53,7 @@ cd frontend; npm install; npm run build; cd ..
 python -m backend.seed_demo     # optional: 70 demo assessments so the dashboard isn't empty
 uvicorn backend.main:app --port 8000
 ```
-Open http://127.0.0.1:8000 (dashboard) or http://127.0.0.1:8000/docs (API docs).
+Open the [landing page](http://127.0.0.1:8000/), go straight to the [dashboard overview](http://127.0.0.1:8000/overview) or browse the [API docs](http://127.0.0.1:8000/docs).
 After the first setup, run `.\run_demo.ps1` in PowerShell.
 
 **macOS and Linux** — From the repository root, set up the environment that [the Bash launcher](run_demo.sh) expects.
